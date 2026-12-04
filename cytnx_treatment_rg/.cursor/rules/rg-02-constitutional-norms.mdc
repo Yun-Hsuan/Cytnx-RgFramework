@@ -1,5 +1,5 @@
 ---
-description: Tier 2 constitutional norms. Disambiguated formal restatement of docs/aise_rfc_1.7.md Part II. Always loaded. Low-frequency extensible.
+description: Tier 2 constitutional norms. Disambiguated formal restatement of docs/rfc/aise_rfc_1.7.md Part II. Always loaded. Low-frequency extensible.
 alwaysApply: true
 doc_id: rg_02_constitutional_norms
 tier: TIER_2_CONSTITUTION
@@ -7,7 +7,7 @@ scope: GLOBAL
 mutability: LOW_FREQ_EXTENSIBLE
 authority: TIER_0_HUMAN
 state: DRAFT
-derives_from: docs/aise_rfc_1.7.md#Part-II
+derives_from: docs/rfc/aise_rfc_1.7.md#Part-II
 ---
 
 # TIER 2 CONSTITUTIONAL NORMS (LOW-FREQUENCY EXTENSIBLE)

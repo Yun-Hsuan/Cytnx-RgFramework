@@ -1,5 +1,5 @@
 ---
-description: Tier 1 supreme invariants. Disambiguated formal restatement of docs/aise_rfc_1.7.md Part I. Always loaded. Sealed.
+description: Tier 1 supreme invariants. Disambiguated formal restatement of docs/rfc/aise_rfc_1.7.md Part I. Always loaded. Sealed.
 alwaysApply: true
 doc_id: rg_01_supreme_invariants
 tier: TIER_1_SUPREME
@@ -7,7 +7,7 @@ scope: GLOBAL
 mutability: SEALED
 authority: TIER_0_HUMAN
 state: DRAFT
-derives_from: docs/aise_rfc_1.7.md#Part-I
+derives_from: docs/rfc/aise_rfc_1.7.md#Part-I
 ---
 
 # TIER 1 SUPREME INVARIANTS (SEALED)
