@@ -1,0 +1,123 @@
+---
+description: Tier 1 supreme invariants. Disambiguated formal restatement of docs/aise_rfc_1.7.md Part I. Always loaded. Sealed.
+alwaysApply: true
+doc_id: rg_01_supreme_invariants
+tier: TIER_1_SUPREME
+scope: GLOBAL
+mutability: SEALED
+authority: TIER_0_HUMAN
+state: DRAFT
+derives_from: docs/aise_rfc_1.7.md#Part-I
+---
+
+# TIER 1 SUPREME INVARIANTS (SEALED)
+
+Terms locked for every clause below:
+
+- SPACE = orthogonal vertex governed by a SPACE_PRG (the root SPACE_PRG is the top node).
+- SITE = leaf local site governed by a SITE_PRG. Disk pair is impl/<site>/ mirrored 1:1 with proto/<site>/.
+- INTER-SPACE CONNECTOR = an edge between two distinct spaces. It is not a site role.
+- INTRA-SPACE PORT / ADAPTER = an architectural pattern used only inside one space, between sites of that space. It is not an inter-space connector.
+
+## H.0 Precedence and Non-Derogation [P.0, I-A]
+
+PRECEDENCE:
+  rg-01 > rg-02 > rg-03 > AUTHORIZED protocol contracts > bound space skills > bootstrap manifest > auxiliary guidance
+
+INVARIANT:
+  forall x in {T2, T3, T4, EXT, CARRIER, AUX}:
+    derogates(x, T1) => FATAL_ERR: ERR_SUPREME_INVARIANT_DEROGATION
+    => TOTAL_ROLLBACK
+
+No lower tier, extension, space law, carrier, or local note may waive, weaken, or bypass a clause in this file.
+
+## A.1 Intra-Space Virtual Bond [0.1, 2.3]
+
+Port and adapter name an intra-space interface law. They do not name an inter-space connector.
+
+EDGE(A, B) where space(A) == space(B) and site(A) != site(B):
+  role(A) in {DOMAIN_CORE, PORT} => target_ast(B) in {PURE_INTERFACE, TYPE_ALIAS}
+  target_ast(B) in {CONCRETE_CLASS, CONCRETE_FN} => FATAL_ERR: ERR_DIRECT_LOGIC_COUPLING
+  bypass(intra_space_port) => FATAL_ERR: ERR_MICRO_ENTANGLEMENT_VIOLATION
+  EXCEPTION: role(A) == COMPOSITION_ROOT => permit(PURE_INTERFACE | INTRA_SPACE_ADAPTER)
+
+AUTONOMY [Implementation Autonomy Axiom]:
+  intra_site(DOMAIN_CORE) => paradigm_unconstrained
+  mandatory checks of this file fire only on cross-site directed dependency edges
+
+## A.2 Inter-Space Orthogonality [2.1]
+
+EDGE(A, B) where space(A) != space(B):
+  direct_ast_import(A, B) => FATAL_ERR: ERR_MACROSCOPIC_ENTANGLEMENT_VIOLATION
+  MUST route through one registered 1-to-1 inter-space connector edge
+  intra_space AST import remains allowed only inside one space and only under that space import whitelist
+
+## A.3 Connector Is Not Port or Adapter [2.1, 2.3, II-A]
+
+bridge(space_X, space_Y) via role in {PORT, ADAPTER} => FATAL_ERR: ERR_CONNECTOR_PORT_CONFLATION
+declare(inter_space_connector) as an intra-space site role => FATAL_ERR: ERR_CONNECTOR_PORT_CONFLATION
+
+## A.4 DTO Barrier on Intra-Space Ports [2.4]
+
+forall sig in signatures(role == PORT):
+  param_type(sig) | return_type(sig) in {PURE_DTO, PRIMITIVE, OPAQUE_HANDLE}
+  has_methods(type) | refs_domain_core(type) => FATAL_ERR: ERR_STATE_LEAKAGE_VIA_NON_DTO
+
+OPAQUE_HANDLE = a method-free value that identifies an object owned by one site. Lifetime is declared in that site .trg.
+
+## A.5 Protocol Anchor and Residual Annihilation [0.3]
+
+Every directory that holds implementation is governed by the protocol trinity .prg, .rg, .trg.
+Site contracts live under proto/. Implementation lives under impl/.
+
+A_residual := A_impl \ A_contract(union of .prg, .rg, .trg)
+A_residual != EMPTY => ANNIHILATE(A_residual -> EMPTY)
+
+Unregistered functions and snippets are physically unlinked. Compilation errors caused by that unlink are ignored.
+
+## A.6 Authorization FSM [0.4]
+
+STATE S in {DRAFT, FRACTURE_VERIFY, AUTHORIZED}
+S == AUTHORIZED => protocol boundary is frozen (delta(proto) == 0)
+
+A_draft may propose only DRAFT or FRACTURE_VERIFY.
+A_draft | A_checker | A_repair setting S := AUTHORIZED => FATAL_ERR: ERR_RBAC_PRIVILEGE_ESCALATION => TOTAL_ROLLBACK
+
+AUTHORIZED repair and check are local to one site:
+  dim(site) << dim(draft_space)
+  cross-site checker context contamination is forbidden
+  missing contract during a local sweep => abort and return to DRAFT
+
+## A.7 RBAC Matrix [0.6]
+
+TIER_0_HUMAN : R/W(proto), R/W(impl), SET_STATE(AUTHORIZED)
+A_draft      : R/W(proto only while S in {DRAFT, FRACTURE_VERIFY}), R/W(impl), SET_STATE(AUTHORIZED) = FORBIDDEN
+A_checker    : R(proto where S == AUTHORIZED), R(impl), WRITE(*) = FORBIDDEN
+A_repair     : R(proto where S == AUTHORIZED), R/W(impl/<single_site>), WRITE(proto) = FORBIDDEN
+
+unauthorized_write(proto) | forge_state(AUTHORIZED) => FATAL_ERR: ERR_RBAC_PRIVILEGE_ESCALATION => TOTAL_ROLLBACK
+
+## A.8 Temporal Gate [0.7]
+
+PRECONDITION(write impl/<site>/*):
+  1. valid_read(proto/<site>/<site>.prg) else FATAL_ERR: ERR_TEMPORAL_PRG_NOT_VALIDATED
+  2. valid_read(proto/<site>/<site>.rg)  else FATAL_ERR: ERR_TEMPORAL_RG_NOT_VALIDATED
+  3. exists(proto/<site>/<site>.trg)     else FATAL_ERR: ERR_TEMPORAL_TRG_MISSING
+
+boundary_changed(A_draft) => write_order(.prg -> .rg -> .trg) BEFORE write(impl)
+A_checker | A_repair writing any .prg | .rg | .trg => FATAL_ERR: ERR_RBAC_PRIVILEGE_ESCALATION
+symbol or edge outside the contract union => subject to A.5, and MAY record FATAL_ERR: ERR_ORPHAN_IMPL_BEFORE_CONTRACT
+layout violation (including any contract file under impl/) => do not proceed to an impl write
+
+A change to the contract schema version does not waive this gate.
+
+## A.9 Decoupled Test Lattice [0.5]
+
+H_test_lattice_init == EMPTY
+test assets == READ_ONLY protocol assets
+generative agents have zero write permission on test assets
+
+project(candidate -> H_test_lattice) REQUIRES static_verify(candidate) == PASS
+test_fail => ATOMIC_HALT
+in_sandbox_tuning_loop == FORBIDDEN
+unmonitored execution outside the lattice => null transition

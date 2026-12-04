@@ -1,0 +1,71 @@
+---
+description: Delegation ordinance. Fixed contract syntax and space profile rules from docs/aise_rfc_1.7.md IV-B. Always loaded. Meta-normative.
+alwaysApply: true
+doc_id: rg_03_delegation_ordinance
+tier: TIER_4_PARADIGM
+scope: GLOBAL
+mutability: META_NORMATIVE
+authority: TIER_0_HUMAN
+state: DRAFT
+derives_from: docs/aise_rfc_1.7.md#IV-B
+---
+
+# DELEGATION ORDINANCE (FIXED SYNTAX, SPACE PROFILE)
+
+This file is the always-loaded anchor for how .prg, .rg, and .trg are specialized per space. The full directive catalog (Sigma_syntax) is the Root Syntax Codex and is loaded on demand. Space-local emphasis, naming, AST binding, capabilities, invariants, tests, and draft steps live in that space Tier 3 law (Slots 0-6), not in this file.
+
+This ordinance does not derogate rg-01 or rg-02.
+
+## C.0 Fixed Syntax Axiom [IV-B]
+
+Sigma_syntax = the single contract grammar for .prg, .rg, and .trg.
+A space MUST NOT invent a directive outside Sigma_syntax.
+directive not in Sigma_syntax => FATAL_ERR: ERR_UNREGISTERED_CONTRACT_SYNTAX
+
+## C.1 Universal Core (Non-Waivable) [IV-B, 0.7, 0.8]
+
+Every space profile MUST keep these directives. Omitting or relaxing any of them
+  => FATAL_ERR: ERR_PROFILE_WAIVES_CORE_SYNTAX
+
+.prg core:
+  schema_type, state, target_node, human_audit
+  SPACE_PRG additionally: child-space registry and connector-edge registry when the node is a container
+  SITE_PRG additionally: parent space, intra-space role, entry_point
+  entry_point == paired .rg target_node == paired .trg target_node
+
+.rg core (1:1 proto/<site>/ with impl/<site>/, and 1:1 per fractured leaf):
+  schema_type, state, target_node == entry_point, human_audit, cka_binding, allowed_imports
+
+.trg core (same 1:1 mirror):
+  schema_type, state, target_node == entry_point, human_audit
+  UPSTREAM_LINKS set-equal to the paired .rg import list
+  LAST_AUTHORIZED_HASH
+
+## C.2 Profile-Selectable Directives [IV-B, III-A Slot 0]
+
+A space Tier 3 law declares contract_syntax_profile with:
+  prg_profile: node kind (SPACE_PRG | SITE_PRG), intra-space architectural pattern, lawful intra-space roles
+  rg_profile: which constraint bounds, banned AST patterns, and Hoare predicates are mandatory, emphasized, or prohibited
+  trg_profile: space-specific lineage fields, downstream consumers, ambient capability manifest, test-lattice links
+  core_non_derogation: true
+
+A profile MAY add stricter predicates on selectable directives.
+A profile MUST NOT disable a universal-core directive (C.1).
+
+intra-space roles come only from the parent space pattern.
+those roles MUST NOT include an inter-space connector (rg-01 A.3).
+
+registered space with no bound contract_syntax_profile
+  => FATAL_ERR: ERR_PLANE_SYNTAX_PROFILE_UNDEFINED
+
+## C.3 What This File Does Not Hold [IV-C]
+
+NOT in this always-loaded file:
+  the full Sigma_syntax tables and examples
+  a space naming law, AST binding table, capability whitelist, domain invariants, or test projection
+  any single-role operational loop
+
+Those load only for the active space, from its Tier 3 law, after the space SPACE_PRG binding is resolved.
+A Tier 3 law that does not cover Slots 0-6 is incomplete for that space
+  => FATAL_ERR: ERR_INCOMPLETE_DOMAIN_LAW_SKILL
+  and blocks impl writes in that space (ERR_UNBOUND_PLANE_LAW_SKILL).

@@ -1,0 +1,193 @@
+---
+description: Tier 2 constitutional norms. Disambiguated formal restatement of docs/aise_rfc_1.7.md Part II. Always loaded. Low-frequency extensible.
+alwaysApply: true
+doc_id: rg_02_constitutional_norms
+tier: TIER_2_CONSTITUTION
+scope: GLOBAL
+mutability: LOW_FREQ_EXTENSIBLE
+authority: TIER_0_HUMAN
+state: DRAFT
+derives_from: docs/aise_rfc_1.7.md#Part-II
+---
+
+# TIER 2 CONSTITUTIONAL NORMS (LOW-FREQUENCY EXTENSIBLE)
+
+These norms are required in every conforming system. Enumerations below are canonical archetypes, not closed ceilings. Extension follows the Delegation Ordinance and requires TIER_0_HUMAN AUTHORIZED lock. No extension may derogate Tier 1 (rg-01).
+
+Terms: SPACE, SITE, INTER-SPACE CONNECTOR, and INTRA-SPACE PORT / ADAPTER keep the meanings fixed in rg-01.
+
+## B.0 Open World and Recursive Space Model [II-A, 0.2]
+
+ARCHETYPE_NOT_CEILING:
+  The five illustrative manifolds in RFC 0.2, the role set in RFC 2.2 / 3.2.2, and the default registry keys in RFC 3.2.1 are non-normative canonical examples.
+  They are NOT a closed ceiling and NOT a required minimum.
+  A system MAY register any finite set of orthogonal spaces. Each registered space MUST satisfy SPACE_ADMISSION (B.8).
+
+REJECT_FORBIDDEN:
+  reject(registered space @P_<SpaceId> | recursive child SPACE_PRG | 1-to-1 connector edge)
+    solely because it is absent from the five RFC 0.2 archetypes
+    => FORBIDDEN
+
+DIRECT_TRANSFER:
+  state transfer between two heterogeneous spaces without a registered 1-to-1 inter-space connector
+    => FATAL_ERR: ERR_MACROSCOPIC_ENTANGLEMENT_VIOLATION
+
+unregistered space | missing 1-to-1 connector | unratified constitutional extension
+  => FATAL_ERR: ERR_EXTENSION_UNREGISTERED_PLANE
+   | FATAL_ERR: ERR_EXTENSION_MISSING_CONNECTOR
+   | FATAL_ERR: ERR_EXTENSION_UNAUTHORIZED_BY_TIER0
+
+## B.1 Two .prg Node Kinds [II-A, IV-A]
+
+SPACE_PRG (container):
+  governs one space or subspace
+  root GLOBAL_PRG is the top SPACE_PRG
+  MAY recursively contain child spaces
+  declares child spaces in #[space_registry] (root MAY keep the name #[plane_registry])
+  declares sibling 1-to-1 connector edges in #[connector_registry]
+  binds the delegated Tier 3 space law for that space
+  does not bind a leaf entry_point
+
+SITE_PRG (leaf):
+  terminates recursion
+  disk pair: impl/<site>/ mirrored 1:1 with proto/<site>/
+  binds one intra-space role drawn only from the parent space architectural pattern
+  does not declare child spaces or inter-space connectors
+
+same .prg mixes SPACE_PRG registries with SITE_PRG entry_point
+  => FATAL_ERR: ERR_SPACE_SITE_PRG_KIND_MISMATCH
+
+VERTEX_EDGE_SPLIT:
+  spaces are vertices
+  inter-space connectors are edges in #[connector_registry]
+  a connector id MUST NOT be stored as an intra-space role beside PORT or ADAPTER
+  conflation => FATAL_ERR: ERR_CONNECTOR_PORT_CONFLATION (rg-01 A.3)
+
+## B.2 Uniform impl/ and proto/ Layout [0.8, 2.2]
+
+forall registered space root:
+  direct children include lowercase directories impl/ and proto/
+  Impl/ | Proto/ | other case variants => illegal
+  a third container that competes with this split => illegal
+  banned path segments: Impl, Proto, AST, Prg, Protocol, Implementation, include, headers,
+    and any case variant that is not exactly impl or proto
+  missing impl/ | missing proto/ | banned segment
+    => FATAL_ERR: ERR_IMPL_PROTO_LAYOUT_VIOLATION
+
+SITE MIRROR:
+  impl/<site_cka>/ without proto/<site_cka>/ (or the reverse)
+    => FATAL_ERR: ERR_SITE_MIRROR_MISSING
+  counterpart path replaces only the segment impl <-> proto
+
+FILE PLACEMENT:
+  proto/<site>/<site>.prg
+  proto/<site>/<site>.rg
+  proto/<site>/<site>.trg
+  impl/<site>/<entry_point> and peer sources
+  before fracture: one trinity binds only entry_point
+  any *.prg | *.rg | *.trg under impl/, or outside proto/ and outside the lawful root .prg
+    => FATAL_ERR: ERR_CONTRACT_OUTSIDE_PROTO
+
+ENTRY ALIGNMENT:
+  .prg.entry_point != .rg.target_node character-for-character
+    OR != .trg.target_node
+    => FATAL_ERR: ERR_ENTRY_TARGET_MISMATCH
+
+NON-LEAF SPACE:
+  a space that partitions further hosts a child SPACE_PRG
+  it does not merge SITE_PRG leaf fields into that container .prg
+
+## B.3 Framework Path Orthography vs impl/ Spelling [0.8, 1.5]
+
+FRAMEWORK PATHS under a space root (impl, proto, site directories, protocol basenames without extension):
+  MUST be snake_case
+  site and protocol stems MUST match ^[a-z0-9]+_[a-z0-9]+_[a-z0-9]+$
+  failure of arity => FATAL_ERR: ERR_ISOMORPHIC_NAMING_ARITY_VIOLATION
+  other snake_case failure => FATAL_ERR: ERR_FRAMEWORK_PATH_ORTHOGRAPHY
+
+IMPL LEAVES AND EXPORTS:
+  NOT forced to snake_case by this file
+  spelling is authorized only by that space naming law (Tier 3)
+  there is no framework-default leaf spelling
+  missing naming law while writing or checking impl/ leaves or exports
+    => FATAL_ERR: ERR_PLANE_NAMING_SKILL_UNDEFINED
+  present law violated => FATAL_ERR: ERR_PLANE_NAMING_SKILL_VIOLATION
+  a skill-lawful leaf spelling MUST NOT be reported as ERR_ISOMORPHIC_NAMING_ARITY_VIOLATION
+
+BANNED AS FRAMEWORK CKA CAMOUFLAGE:
+  high-entropy architecture nouns used as framework site or protocol stems
+  (including manager, helper, handler, adapter, port, core, root, broker, service, util)
+  intra-space role words live in the .prg role field, not in framework CKA names
+
+## B.4 Lexical Purity [1.1]
+
+forall terminal n in {Identifier, StringLiteral, Comment} of an impl AST:
+  char(n) not in ASCII subset (bytes 0x20-0x7E plus newline and tab)
+    => FATAL_ERR: ERR_NON_ENGLISH_LEXEME_DETECTED
+    abort verification of that site
+
+## B.5 Entropy Bound [1.3]
+
+L_max := 800
+LOC(one impl file) > L_max => FATAL_ERR: ERR_ENTROPY_OVERFLOW_800
+contract files under proto/ are excluded from this count
+on overflow, A_repair loses repair privilege and A_draft must propose a topological fracture
+
+## B.6 Topological Fracture [1.4]
+
+When an impl file approaches L_max:
+  impl hub degenerates to declarations, imports, and delegate calls only
+  delegated directory name uses the _topo_ prefix as a directory marker
+  mirrored proto/_topo_*/ MUST exist
+  original site .rg stays the public boundary
+  each fractured impl leaf gets a micro-contract .rg and .trg marked FRACTURE_VERIFY
+  micro-contract basename (no extension) is domain + "_" + aggregate + "_" + action from that micro-contract cka_binding, all lowercase
+  automatic case-folding of the leaf filename into the contract basename is not a lawful algorithm
+  .rg target_node equals the impl leaf filename character-for-character
+  missing mirror | unbound target_node | state != FRACTURE_VERIFY
+    => FATAL_ERR: ERR_MISSING_MICRO_CONTRACT
+
+HUB AST:
+  hub contains If | Switch | For | While | uninitialized reassignment
+    => FATAL_ERR: ERR_HUB_AST_VIOLATION
+
+## B.7 Schema Trinity [2.2]
+
+.prg = space or site routing: namespaces, parent space, and either SPACE_PRG registries or SITE_PRG role + entry_point
+.rg  = import whitelist, I/O boundary, and Hoare conditions for the paired impl leaf
+.trg = resources, capabilities, and trace links; WARN semantics unless the checker flag escalates them
+
+site lacks proto/<site>/<site>.prg OR role not in the parent space lawful role set
+  => FATAL_ERR: ERR_TOPOLOGICAL_ADDRESSING_INVALID
+
+cross-site import target absent from that site .rg allowed_imports
+  => FATAL_ERR: ERR_UNAUTHORIZED_IMPORT_VIOLATION
+
+impl realizes a cross-site port and the link is absent from .trg
+  => WARN_UNREGISTERED_TRACEABILITY_LINK
+  A_draft MUST append the record
+
+Canonical intra-space role archetypes (not a closed ceiling; extensions bind to a Tier 1 privilege class and stay intra-space):
+  DOMAIN_CORE, PORT, ADAPTER, UI_SHELL, COMPOSITION_ROOT
+Inter-space connector endpoints are not members of this role set.
+
+## B.8 Space Admission, Required Space, and Space Naming [II-A, 0.2, 0.8]
+
+SPACE_ADMISSION:
+  a space MAY be registered only if it has at least one of:
+    distinct state owner | distinct execution substrate | distinct external contract boundary
+  stages that share one state owner and one execution substrate are SITE_PRG leaves inside one space, NOT separate spaces
+  a registered space without lawful content (no sites and no child spaces) is illegal; placeholder spaces are forbidden
+  violation => FATAL_ERR: ERR_SPACE_ADMISSION_VIOLATION
+
+REQUIRED_SPACE:
+  the SSOT space is the only space whose registration MAY be mandatory
+  SSOT is REQUIRED if and only if the registry holds at least two spaces that share DTOs
+  no other space is REQUIRED by this file
+  missing required SSOT => FATAL_ERR: ERR_UNMAPPED_SSOT_PLANE
+
+SPACE_NAMING:
+  space ID form: @P_<space_id>
+  <space_id> MUST be ASCII snake_case of any number of segments, unique within the root registry
+  <space_id> MUST NOT encode a technology name (transport, product, storage, or language)
+  violation => FATAL_ERR: ERR_FRAMEWORK_PATH_ORTHOGRAPHY
