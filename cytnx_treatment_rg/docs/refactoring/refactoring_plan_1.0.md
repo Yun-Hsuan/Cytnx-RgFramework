@@ -1,5 +1,6 @@
 # Cytnx HPC Architecture and Refactoring Specification (rg-framework Edition)
 
+Version: 1.0
 Document Status: DRAFT -- Architecture and Refactoring Specification for Academic and Engineering Review (No Implementation Code Written)
 Target Group Directory: `cytnx_treatment_rg/`
 Read-Only Reference Baseline: `cytnx_baseline_snapshot/`
@@ -147,7 +148,9 @@ cytnx_treatment_rg/
 |       |-- law_persistence/SKILL.md
 |       `-- law_connector/SKILL.md
 |-- docs/
-|   `-- refactoring_plan.md               # This specification
+|   |-- rfc/                              # aise_rfc_1.6.md, aise_rfc_1.7.md
+|   `-- refactoring/
+|       `-- refactoring_plan_1.0.md       # This specification
 |-- ssot/{impl,proto}/                    # @P_ssot (10 sites)
 |-- packaging/{impl,proto}/               # @P_packaging (11 sites)
 |-- presentation/{impl,proto}/            # @P_presentation (14 sites)
