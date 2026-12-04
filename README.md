@@ -5,11 +5,11 @@ This repository holds three groups of the same experiment, side by side. The pro
 | Directory | Purpose |
 | --- | --- |
 | `cytnx_baseline_snapshot/` | The repository to be modified: Cytnx at commit `e28145ac` (tag `experiment-baseline`), frozen. Read-only reference. |
-| `cytnx_control_plain/` | Control group. Starts with agent guidance files only and no code. |
-| `cytnx_treatment_rg/` | Treatment group. Starts with the same guidance files plus `.cursor/rules/`, and no code. |
-| `cytnx_experiment_docs/` | Plans, notes and the experiment protocol. Belongs to no group. |
+| `cytnx_control_plain/` | Control group. Agent guidance files only; no code. |
+| `cytnx_treatment_rg/` | Treatment group. The rg rules in `.cursor/rules/` plus `docs/` (RFCs and the refactoring plan); no copied guidance files and no code. |
+| `cytnx_experiment_docs/` | Comparison experiment records only. Belongs to no group. |
 
-Control and treatment each receive a from-scratch re-implementation of the same functionality, written while reading baseline. See `cytnx_experiment_docs/experiment_protocol.md` for the protocol and `cytnx_experiment_docs/plan_experiment_consolidated.md` for the full plan.
+Control and treatment each receive a from-scratch re-implementation of the same functionality, written while reading baseline. The treatment documents and their version index are in `cytnx_treatment_rg/docs/README.md`.
 
 Each group is its own workspace: open a group directory, not the project root, when working on it. Build output goes to `<group>/build/` and is git-ignored.
 
@@ -21,4 +21,4 @@ git submodule update --init \
   cytnx_baseline_snapshot/cmake_modules/morse_cmake
 ```
 
-Inside a group, run pre-commit with `--config <group>/.pre-commit-config.yaml`. The baseline `.github/workflows` are inactive in the subdirectory by design.
+In `cytnx_control_plain`, run pre-commit with `--config cytnx_control_plain/.pre-commit-config.yaml`. The baseline `.github/workflows` are inactive in the subdirectory by design.
