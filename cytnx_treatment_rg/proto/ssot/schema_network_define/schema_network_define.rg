@@ -40,10 +40,28 @@ ensures = []
 invariant = []
 
 [[interfaces]]
+symbol = "cytnx::ssot::VendorKind"
+inputs = []
+outputs = ["VendorKind"]
+intent = "Vendor subplane selector enum"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "cytnx::ssot::OpKind"
+inputs = []
+outputs = ["OpKind"]
+intent = "Kernel op kind Matmul Gemm Det"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
 symbol = "cytnx::ssot::KernelScheduleSpec"
 inputs = []
 outputs = ["KernelScheduleSpec"]
-intent = "Kernel schedule DTO"
+intent = "Kernel schedule DTO including VendorKind"
 requires = []
 ensures = []
 invariant = []

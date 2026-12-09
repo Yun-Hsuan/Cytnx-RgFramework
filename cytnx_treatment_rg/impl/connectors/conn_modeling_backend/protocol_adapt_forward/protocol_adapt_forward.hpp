@@ -5,6 +5,7 @@
 namespace cytnx { namespace conn_modeling_backend {
 
 ssot::ErrorCode adapt_forward_hot(const ssot::OpRequestSpec& req,
-                                  const ssot::ArenaLease& lease);
+                                  const ssot::ArenaLease& lease,
+                                  const ssot::KernelScheduleSpec& cold_sched);
 
 }}  // namespace cytnx::conn_modeling_backend

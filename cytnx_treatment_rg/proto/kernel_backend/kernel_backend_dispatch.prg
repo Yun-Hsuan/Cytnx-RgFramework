@@ -20,6 +20,21 @@ impl_dir = "impl/kernel_backend"
 test_dir = "test/kernel_backend"
 
 [[subplanes]]
+cka = "vendor.openblas.region"
+prg_path = "proto/kernel_backend/vendor_openblas/vendor_openblas.prg"
+intent = "OpenBLAS vendor subplane; no cross-vendor edges"
+[[subplanes]]
+cka = "vendor.host_native.region"
+prg_path = "proto/kernel_backend/vendor_host_native/vendor_host_native.prg"
+intent = "Host-native vendor subplane; no cross-vendor edges"
+[[subplanes]]
+cka = "vendor.mkl.region"
+prg_path = "proto/kernel_backend/vendor_mkl/vendor_mkl.prg"
+intent = "MKL vendor subplane skeleton; no OpenBLAS includes"
+[[subplanes]]
+cka = "vendor.cublas.region"
+prg_path = "proto/kernel_backend/vendor_cublas/vendor_cublas.prg"
+intent = "cuBLAS vendor subplane skeleton; no OpenBLAS includes"
 
 [[sites]]
 role = "ADAPTER"
@@ -73,33 +88,6 @@ intent = "hot Matmul execute"
 domain = "op"
 aggregate = "fastpath"
 action = "execute"
-[[sites]]
-role = "ADAPTER"
-impl_file = "kernel_dense_blas.hpp"
-interface_file = "NONE"
-rg_file = "proto/kernel_backend/kernel_dense_blas/kernel_dense_blas.rg"
-trg_file = "proto/kernel_backend/kernel_dense_blas/kernel_dense_blas.trg"
-topo_subdir = "NONE"
-intent = "OpenBLAS Matmul"
-
-[sites.cka_binding]
-domain = "kernel"
-aggregate = "dense"
-action = "blas"
-[[sites]]
-role = "ADAPTER"
-impl_file = "kernel_host_native.hpp"
-interface_file = "NONE"
-rg_file = "proto/kernel_backend/kernel_host_native/kernel_host_native.rg"
-trg_file = "proto/kernel_backend/kernel_host_native/kernel_host_native.trg"
-topo_subdir = "NONE"
-intent = "native integer Matmul"
-
-[sites.cka_binding]
-domain = "kernel"
-aggregate = "host"
-action = "native"
-
 [[intra_plane_edges]]
 edge_id = "edge_dispatch_to_family"
 edge_kind = "PORT"
@@ -119,11 +107,29 @@ from_cka = "backend.dispatch.compose"
 to_cka = "op.fastpath.execute"
 intent = "dispatch fastpath"
 [[intra_plane_edges]]
+edge_id = "edge_fast_to_family"
+edge_kind = "PORT"
+from_cka = "op.fastpath.execute"
+to_cka = "kernel.family.contract"
+intent = "fastpath reads VendorKind family map"
+[[intra_plane_edges]]
 edge_id = "edge_fast_to_blas"
 edge_kind = "PORT"
 from_cka = "op.fastpath.execute"
 to_cka = "kernel.dense.blas"
 intent = "fastpath BLAS"
+[[intra_plane_edges]]
+edge_id = "edge_fast_to_lapack"
+edge_kind = "PORT"
+from_cka = "op.fastpath.execute"
+to_cka = "kernel.dense.lapack"
+intent = "fastpath LAPACK"
+[[intra_plane_edges]]
+edge_id = "edge_lapack_to_family"
+edge_kind = "PORT"
+from_cka = "kernel.dense.lapack"
+to_cka = "kernel.family.contract"
+intent = "lapack family"
 [[intra_plane_edges]]
 edge_id = "edge_fast_to_native"
 edge_kind = "PORT"
@@ -188,7 +194,9 @@ allowed_ambient_io = []
 rules = [
   "Slice-2 strangler only; no presentation/persistence.",
   "Illegal Domain-Domain AST import must fail closed.",
-  "Build and test only under Pixi packaging env."
+  "Build and test only under Pixi packaging env.",
+  "Control layer at plane root; vendors live in [[subplanes]].",
+  "No vendor-to-vendor PORT edges or AST includes."
 ]
 
 [test_projection]
@@ -197,5 +205,8 @@ acceptance_gate = "OPTIONAL"
 notes = ["Unit mirrors under test/<plane>/<site>/."]
 
 [draft_fill_notes]
-notes = ["Matmul unlabeled CPU only; DRAFT state."]
+notes = [
+  "Matmul unlabeled CPU only; DRAFT state.",
+  "vendor_openblas and vendor_host_native own moved Matmul adapter sites."
+]
 

@@ -44,9 +44,9 @@ reason = "ErrorCode status channel."
 
 [[interfaces]]
 symbol = "conn_modeling_backend::adapt_forward_hot"
-inputs = ["OpRequestSpec", "ArenaLease"]
+inputs = ["OpRequestSpec", "ArenaLease", "KernelScheduleSpec"]
 outputs = ["ErrorCode"]
-intent = "Hot adapt: forward to kernel endpoint dispatch_execute."
+intent = "Hot adapt: forward cold schedule VendorKind to kernel dispatch_execute."
 requires = []
 ensures = []
 invariant = []

@@ -18,8 +18,20 @@ source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_host_to_format"
 reason = "format"
 
+[[allowed_imports]]
+target = "impl/memory_layout/arena_workspace_pool/arena_workspace_pool.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_host_to_pool"
+reason = "WorkspacePool type for host_allocate"
+
+[[allowed_imports]]
+target = "impl/memory_layout/arena_lease_issue/arena_lease_issue.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_host_to_lease"
+reason = "issue_lease for host_allocate"
+
 [[interfaces]]
-symbol = "memory_host_allocate::allocate"
+symbol = "memory::host_allocate"
 inputs = []
 outputs = ["Status"]
 intent = "memory_host_allocate"

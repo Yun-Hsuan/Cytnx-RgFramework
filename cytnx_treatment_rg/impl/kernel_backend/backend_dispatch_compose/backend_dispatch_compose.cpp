@@ -4,12 +4,13 @@
 namespace cytnx { namespace kernel {
 ssot::ErrorCode dispatch_bind(const ssot::OpRequestSpec& req,
                               ssot::KernelScheduleSpec* sched) {
-  return bind_schedule(req, sched);
+  return bind_schedule(req, sched, nullptr);
 }
 ssot::ErrorCode dispatch_execute(const ssot::OpRequestSpec& req,
-                                 const ssot::ArenaLease& lease) {
+                                 const ssot::ArenaLease& lease,
+                                 const ssot::KernelScheduleSpec* cold_sched) {
   ssot::KernelScheduleSpec sched{};
-  const ssot::ErrorCode bc = bind_schedule(req, &sched);
+  const ssot::ErrorCode bc = bind_schedule(req, &sched, cold_sched);
   if (bc != ssot::ErrorCode::Ok) return bc;
   return execute(sched, req, lease);
 }

@@ -5,7 +5,7 @@ rg_ref = "proto/connectors/conn_modeling_backend/protocol_adapt_forward/protocol
 site_id = "protocol_adapt_forward"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:d1320986dcb506e6053b8ba097ea13e9bebf6b73ec24384cf42e3ab3effdb324"
+source_digest = "sha256:ce45dcb2029824f2078aec4c4caff6d39bf390fa7445ac8acf94bf0ea404da11"
 
 [[edges]]
 edge_id = "e001"

@@ -13,13 +13,25 @@ aggregate = "fastpath"
 action = "execute"
 
 [[allowed_imports]]
-target = "impl/kernel_backend/kernel_dense_blas/kernel_dense_blas.hpp"
+target = "impl/kernel_backend/kernel_family_contract/kernel_family_contract.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_fast_to_family"
+reason = "VendorKind to KernelFamily map"
+
+[[allowed_imports]]
+target = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
 source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fast_to_blas"
 reason = "blas"
 
 [[allowed_imports]]
-target = "impl/kernel_backend/kernel_host_native/kernel_host_native.hpp"
+target = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_fast_to_lapack"
+reason = "lapack"
+
+[[allowed_imports]]
+target = "impl/kernel_backend/vendor_host_native/kernel_host_native/kernel_host_native.hpp"
 source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fast_to_native"
 reason = "native"
@@ -31,7 +43,7 @@ bond_id = "bind_kernel_ssot"
 reason = "Dtype"
 
 [[interfaces]]
-symbol = "op_fastpath_execute::execute"
+symbol = "kernel::execute"
 inputs = []
 outputs = ["Status"]
 intent = "op_fastpath_execute"

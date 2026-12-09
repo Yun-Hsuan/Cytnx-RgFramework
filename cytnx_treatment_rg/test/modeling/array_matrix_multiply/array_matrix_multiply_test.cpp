@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <complex>
 #include <cstdint>
 #include <vector>
 #include "impl/modeling/array_matrix_multiply/array_matrix_multiply.hpp"
@@ -143,4 +144,36 @@ TEST(ArrayMatrixMultiply, DoubleSmokeOwned) {
   EXPECT_DOUBLE_EQ(c[1], 22.0);
   EXPECT_DOUBLE_EQ(c[2], 43.0);
   EXPECT_DOUBLE_EQ(c[3], 50.0);
+}
+
+TEST(ArrayMatrixMultiply, Complex64SmokeOwned) {
+  using Cf = std::complex<float>;
+  std::vector<Cf> a{Cf{1.f, 0.f}, Cf{2.f, 0.f}, Cf{3.f, 0.f}, Cf{4.f, 0.f}};
+  std::vector<Cf> b{Cf{5.f, 0.f}, Cf{6.f, 0.f}, Cf{7.f, 0.f}, Cf{8.f, 0.f}};
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Complex64, Dtype::Complex64, LayoutDesc{2, 2, true},
+              LayoutDesc{2, 2, true}, a.data(), b.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  ASSERT_EQ(r.view.dtype, Dtype::Complex64);
+  auto* c = static_cast<Cf*>(r.view.buffer.data);
+  EXPECT_FLOAT_EQ(c[0].real(), 19.f);
+  EXPECT_FLOAT_EQ(c[0].imag(), 0.f);
+  EXPECT_FLOAT_EQ(c[1].real(), 22.f);
+  EXPECT_FLOAT_EQ(c[2].real(), 43.f);
+  EXPECT_FLOAT_EQ(c[3].real(), 50.f);
+}
+
+TEST(ArrayMatrixMultiply, Complex128SmokeOwned) {
+  using Cd = std::complex<double>;
+  std::vector<Cd> a{Cd{1.0, 0.0}, Cd{2.0, 0.0}, Cd{3.0, 0.0}, Cd{4.0, 0.0}};
+  std::vector<Cd> b{Cd{5.0, 0.0}, Cd{6.0, 0.0}, Cd{7.0, 0.0}, Cd{8.0, 0.0}};
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Complex128, Dtype::Complex128, LayoutDesc{2, 2, true},
+              LayoutDesc{2, 2, true}, a.data(), b.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  auto* c = static_cast<Cd*>(r.view.buffer.data);
+  EXPECT_DOUBLE_EQ(c[0].real(), 19.0);
+  EXPECT_DOUBLE_EQ(c[1].real(), 22.0);
+  EXPECT_DOUBLE_EQ(c[2].real(), 43.0);
+  EXPECT_DOUBLE_EQ(c[3].real(), 50.0);
 }

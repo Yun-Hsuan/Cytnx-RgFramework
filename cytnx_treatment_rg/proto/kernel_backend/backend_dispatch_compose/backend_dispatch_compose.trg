@@ -5,7 +5,7 @@ rg_ref = "proto/kernel_backend/backend_dispatch_compose/backend_dispatch_compose
 site_id = "backend_dispatch_compose"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:608f9b2619adb579bb07eda986de79afab55d59e553367622bcb312c124db8a4"
+source_digest = "sha256:f2461093d91d2e431437478e39ac9bd880500c63d1b9d744d3e575b9fc212e44"
 
 [[edges]]
 edge_id = "e001"

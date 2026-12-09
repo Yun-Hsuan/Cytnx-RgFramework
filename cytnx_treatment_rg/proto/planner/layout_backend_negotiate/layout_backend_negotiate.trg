@@ -5,6 +5,6 @@ rg_ref = "proto/planner/layout_backend_negotiate/layout_backend_negotiate.rg"
 site_id = "layout_backend_negotiate"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:8308a713a1519663ac0f05b245e336494abe9663d47ca837ed9dd6750496e977"
+source_digest = "sha256:5d828bd6eb79f45c3db241a0fbe2575d03c97d4b6f597a8925793c6d90146833"
 
 [[edges]]

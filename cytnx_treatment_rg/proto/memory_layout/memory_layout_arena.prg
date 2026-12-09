@@ -148,6 +148,18 @@ edge_kind = "PORT"
 from_cka = "memory.host.allocate"
 to_cka = "layout.format.contract"
 intent = "alloc obeys format"
+[[intra_plane_edges]]
+edge_id = "edge_host_to_pool"
+edge_kind = "PORT"
+from_cka = "memory.host.allocate"
+to_cka = "arena.workspace.pool"
+intent = "host allocate uses workspace pool type"
+[[intra_plane_edges]]
+edge_id = "edge_host_to_lease"
+edge_kind = "PORT"
+from_cka = "memory.host.allocate"
+to_cka = "arena.lease.issue"
+intent = "host allocate calls issue_lease"
 
 [contract_syntax_profile]
 core_non_derogation = true

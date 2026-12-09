@@ -38,7 +38,8 @@ MatmulOwnedResult matmul_owned(const ssot::OpRequestSpec& req_in) {
     return out;
   }
 
-  out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease);
+  out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease,
+                                                     cold.schedule);
   return out;
 }
 

@@ -3,10 +3,23 @@
 #include "impl/ssot/schema_error_define/schema_error_define.hpp"
 namespace cytnx { namespace modeling {
 
-// Slice-2b Matmul subset locked to baseline Type.type_promote spirit for
-// {Float32, Float64, Int64}. Complex/Bool deferred.
+inline bool is_complex(ssot::Dtype d) {
+  return d == ssot::Dtype::Complex64 || d == ssot::Dtype::Complex128;
+}
+inline bool is_float(ssot::Dtype d) {
+  return d == ssot::Dtype::Float32 || d == ssot::Dtype::Float64;
+}
+
+// Baseline-spirit promote for unlabeled Matmul: ints/floats/complex.
 inline ssot::Dtype promote(ssot::Dtype a, ssot::Dtype b) {
   if (a == b) return a;
+  if (is_complex(a) || is_complex(b)) {
+    if (a == ssot::Dtype::Complex128 || b == ssot::Dtype::Complex128 ||
+        a == ssot::Dtype::Float64 || b == ssot::Dtype::Float64) {
+      return ssot::Dtype::Complex128;
+    }
+    return ssot::Dtype::Complex64;
+  }
   const bool a_f64 = (a == ssot::Dtype::Float64);
   const bool b_f64 = (b == ssot::Dtype::Float64);
   const bool a_f32 = (a == ssot::Dtype::Float32);

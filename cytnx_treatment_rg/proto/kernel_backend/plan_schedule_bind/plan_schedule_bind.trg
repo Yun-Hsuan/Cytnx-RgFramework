@@ -5,6 +5,6 @@ rg_ref = "proto/kernel_backend/plan_schedule_bind/plan_schedule_bind.rg"
 site_id = "plan_schedule_bind"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:3486489b16c9180949b0a87fec32496f92263e805ae1f6639137d5668b19d924"
+source_digest = "sha256:2fcfca3f034d0e4b967c5857280f65c353bd877bfa7eb27fb8abcfb6ef921287"
 
 [[edges]]

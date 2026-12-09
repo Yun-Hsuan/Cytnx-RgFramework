@@ -80,8 +80,12 @@ ssot::ErrorCode run_cold(const ssot::OpRequestSpec& req_in,
   out->schedule.layout_b = out->req.layout_b;
   out->schedule.layout_out = out->req.layout_out;
   out->schedule.exec_dtype = out->req.dtype_out;
-  out->schedule.use_blas = (out->req.dtype_out == ssot::Dtype::Float64 ||
-                            out->req.dtype_out == ssot::Dtype::Float32);
+  out->schedule.vendor_kind = select_vendor_kind(out->req.dtype_out);
+  out->schedule.use_blas =
+      (out->schedule.vendor_kind == ssot::VendorKind::OpenBlas);
+  out->schedule.op_kind = ssot::OpKind::Matmul;
+  out->schedule.alpha = 1.0;
+  out->schedule.beta = 0.0;
 
   *keep_alive_out = conn_planner_memory::create_workspace();
   const bool zero_ext =

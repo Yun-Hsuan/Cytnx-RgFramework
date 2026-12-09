@@ -5,6 +5,8 @@ namespace cytnx { namespace planner {
 inline std::uint64_t nbytes_of(ssot::LayoutDesc layout, ssot::Dtype dt) {
   std::uint64_t elem = 8;
   if (dt == ssot::Dtype::Float32 || dt == ssot::Dtype::Int32) elem = 4;
+  if (dt == ssot::Dtype::Complex64) elem = 8;
+  if (dt == ssot::Dtype::Complex128) elem = 16;
   return layout.rows * layout.cols * elem;
 }
 inline ssot::ErrorCode build_arena_plan(const ssot::OpRequestSpec& req,
