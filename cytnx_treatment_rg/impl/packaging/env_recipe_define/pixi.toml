@@ -1,0 +1,33 @@
+# Authority slim Pixi recipe for @P_packaging / env_recipe_define.
+# Activate-only: use `pixi run` / `pixi shell` against this manifest.
+# Do not treat host g++/cmake/OpenBLAS as the project toolchain SSOT.
+
+[workspace]
+name = "cytnx-treatment-packaging-env"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+requires-pixi = ">=0.40.0"
+
+[dependencies]
+python = "3.10.*"
+ca-certificates = "*"
+c-compiler = ">=1.11,<2"
+cxx-compiler = ">=1.11,<2"
+cmake = ">=3.31,<4"
+ninja = ">=1.11"
+gtest = "*"
+openblas = { build = "openmp*" }
+libopenblas = { build = "openmp*" }
+libblas = { version = ">=3.9,<4", build = "*openblas" }
+liblapack = { version = ">=3.9,<4", build = "*openblas" }
+liblapacke = { version = ">=3.9,<4", build = "*openblas" }
+pkg-config = "*"
+
+[tasks]
+cmake_ver = "cmake --version"
+cxx_ver = "c++ --version"
+gxx_ver = "g++ --version"
+which_cmake = "which cmake"
+which_cxx = "which c++"
+openblas_libs = "pkg-config --libs openblas"
+verify_env = { cmd = "cmake --version && c++ --version && pkg-config --libs openblas && echo PIXI_ENV_OK" }

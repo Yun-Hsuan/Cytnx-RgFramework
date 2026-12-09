@@ -1,0 +1,7 @@
+# Project-local Pixi env (activate via pixi run / pixi shell only)
+.pixi/
+impl/packaging/env_recipe_define/.pixi/
+build/
+*.user
+__pycache__/
+tools/__pycache__/

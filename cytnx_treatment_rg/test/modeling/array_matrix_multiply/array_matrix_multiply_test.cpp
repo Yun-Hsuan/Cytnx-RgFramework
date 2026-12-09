@@ -1,0 +1,146 @@
+#include <gtest/gtest.h>
+#include <cstdint>
+#include <vector>
+#include "impl/modeling/array_matrix_multiply/array_matrix_multiply.hpp"
+#include "impl/modeling/dtype_promote_resolve/dtype_promote_resolve.hpp"
+#include "test/modeling/array_matrix_multiply/integer_matmul_fixtures.hpp"
+
+using cytnx::ssot::Dtype;
+using cytnx::ssot::ErrorCode;
+using cytnx::ssot::LayoutDesc;
+using cytnx::ssot::OpRequestSpec;
+using cytnx::modeling::MatmulOwnedResult;
+
+namespace {
+
+OpRequestSpec MakeReq(Dtype da, Dtype db, LayoutDesc la, LayoutDesc lb,
+                      const void* a, const void* b) {
+  OpRequestSpec req{};
+  req.dtype_a = da;
+  req.dtype_b = db;
+  req.layout_a = la;
+  req.layout_b = lb;
+  req.a = a;
+  req.b = b;
+  req.out = nullptr;
+  return req;
+}
+
+}  // namespace
+
+TEST(ArrayMatrixMultiply, IntegerMatmulSmoke) {
+  std::vector<std::int64_t> a{1, 2, 3, 4};
+  std::vector<std::int64_t> b{5, 6, 7, 8};
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Int64, Dtype::Int64, LayoutDesc{2, 2, true},
+              LayoutDesc{2, 2, true}, a.data(), b.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  ASSERT_EQ(r.view.dtype, Dtype::Int64);
+  ASSERT_EQ(r.view.layout.rows, 2u);
+  ASSERT_EQ(r.view.layout.cols, 2u);
+  auto* c = static_cast<std::int64_t*>(r.view.buffer.data);
+  ASSERT_NE(c, nullptr);
+  EXPECT_EQ(c[0], 19);
+  EXPECT_EQ(c[1], 22);
+  EXPECT_EQ(c[2], 43);
+  EXPECT_EQ(c[3], 50);
+}
+
+TEST(ArrayMatrixMultiply, IntegerWideSigned) {
+  const auto p = cytnx::test::integer_matmul::wide_signed();
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Int64, Dtype::Int64,
+              LayoutDesc{p.lhs.rows, p.lhs.cols, true},
+              LayoutDesc{p.rhs.rows, p.rhs.cols, true}, p.lhs.values.data(),
+              p.rhs.values.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  ASSERT_EQ(r.view.layout.rows, p.product.rows);
+  ASSERT_EQ(r.view.layout.cols, p.product.cols);
+  auto* c = static_cast<std::int64_t*>(r.view.buffer.data);
+  for (std::size_t i = 0; i < p.product.values.size(); ++i) {
+    EXPECT_EQ(c[i], p.product.values[i]) << "index " << i;
+  }
+}
+
+TEST(ArrayMatrixMultiply, IntegerNarrowSigned) {
+  const auto p = cytnx::test::integer_matmul::narrow_signed();
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Int64, Dtype::Int64,
+              LayoutDesc{p.lhs.rows, p.lhs.cols, true},
+              LayoutDesc{p.rhs.rows, p.rhs.cols, true}, p.lhs.values.data(),
+              p.rhs.values.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  auto* c = static_cast<std::int64_t*>(r.view.buffer.data);
+  for (std::size_t i = 0; i < p.product.values.size(); ++i) {
+    EXPECT_EQ(c[i], p.product.values[i]) << "index " << i;
+  }
+}
+
+TEST(ArrayMatrixMultiply, DtypePromoteFloat32Float64Multiply) {
+  EXPECT_EQ(cytnx::modeling::promote(Dtype::Float32, Dtype::Float64),
+            Dtype::Float64);
+  // [[1,2],[3,4]] f32 * [[5,6],[7,8]] f64 -> [[19,22],[43,50]] f64
+  std::vector<float> a{1.f, 2.f, 3.f, 4.f};
+  std::vector<double> b{5.0, 6.0, 7.0, 8.0};
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Float32, Dtype::Float64, LayoutDesc{2, 2, true},
+              LayoutDesc{2, 2, true}, a.data(), b.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  ASSERT_EQ(r.view.dtype, Dtype::Float64);
+  auto* c = static_cast<double*>(r.view.buffer.data);
+  EXPECT_DOUBLE_EQ(c[0], 19.0);
+  EXPECT_DOUBLE_EQ(c[1], 22.0);
+  EXPECT_DOUBLE_EQ(c[2], 43.0);
+  EXPECT_DOUBLE_EQ(c[3], 50.0);
+}
+
+TEST(ArrayMatrixMultiply, ZeroExtentInnerDim) {
+  // Baseline Zero_extent_test: Matmul({2,0} Float, {0,3} Double)
+  // -> shape {2,3}, dtype Double, all 0.0
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Float32, Dtype::Float64, LayoutDesc{2, 0, true},
+              LayoutDesc{0, 3, true}, nullptr, nullptr));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  EXPECT_EQ(r.view.dtype, Dtype::Float64);
+  EXPECT_EQ(r.view.layout.rows, 2u);
+  EXPECT_EQ(r.view.layout.cols, 3u);
+  ASSERT_EQ(r.view.buffer.nbytes, 2u * 3u * sizeof(double));
+  auto* c = static_cast<double*>(r.view.buffer.data);
+  ASSERT_NE(c, nullptr);
+  for (int i = 0; i < 6; ++i) EXPECT_DOUBLE_EQ(c[i], 0.0);
+}
+
+TEST(ArrayMatrixMultiply, ZeroExtentEmptyRows) {
+  // Baseline: Matmul({0,2} Double, {2,3} Double) -> empty {0,3} Double
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Float64, Dtype::Float64, LayoutDesc{0, 2, true},
+              LayoutDesc{2, 3, true}, nullptr, nullptr));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  EXPECT_EQ(r.view.dtype, Dtype::Float64);
+  EXPECT_EQ(r.view.layout.rows, 0u);
+  EXPECT_EQ(r.view.layout.cols, 3u);
+  EXPECT_EQ(r.view.buffer.nbytes, 0u);
+}
+
+TEST(ArrayMatrixMultiply, ExtentMismatch) {
+  std::vector<double> a(4, 1.0);
+  std::vector<double> b(6, 1.0);
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Float64, Dtype::Float64, LayoutDesc{2, 2, true},
+              LayoutDesc{3, 2, true}, a.data(), b.data()));
+  EXPECT_EQ(r.code, ErrorCode::Extent);
+}
+
+TEST(ArrayMatrixMultiply, DoubleSmokeOwned) {
+  std::vector<double> a{1.0, 2.0, 3.0, 4.0};
+  std::vector<double> b{5.0, 6.0, 7.0, 8.0};
+  MatmulOwnedResult r = cytnx::modeling::matmul_owned(
+      MakeReq(Dtype::Float64, Dtype::Float64, LayoutDesc{2, 2, true},
+              LayoutDesc{2, 2, true}, a.data(), b.data()));
+  ASSERT_EQ(r.code, ErrorCode::Ok);
+  auto* c = static_cast<double*>(r.view.buffer.data);
+  EXPECT_DOUBLE_EQ(c[0], 19.0);
+  EXPECT_DOUBLE_EQ(c[1], 22.0);
+  EXPECT_DOUBLE_EQ(c[2], 43.0);
+  EXPECT_DOUBLE_EQ(c[3], 50.0);
+}

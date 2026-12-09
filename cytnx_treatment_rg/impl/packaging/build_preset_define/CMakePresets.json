@@ -1,0 +1,26 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 31,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "openblas-cpu",
+      "displayName": "OpenBLAS CPU (slim gate)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/openblas-cpu",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CYTNX_BLAS_VENDOR": "OpenBLAS"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "openblas-cpu",
+      "configurePreset": "openblas-cpu"
+    }
+  ]
+}

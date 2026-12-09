@@ -1,0 +1,15 @@
+# Thin DELEGATE_HUB: no package pins here.
+# Authority: impl/packaging/env_recipe_define/pixi.toml
+
+[workspace]
+name = "cytnx_treatment_rg"
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+requires-pixi = ">=0.40.0"
+
+[tasks]
+env_install = "pixi install --manifest-path impl/packaging/env_recipe_define/pixi.toml"
+cmake_ver = "pixi run --manifest-path impl/packaging/env_recipe_define/pixi.toml cmake_ver"
+cxx_ver = "pixi run --manifest-path impl/packaging/env_recipe_define/pixi.toml cxx_ver"
+verify_env = "pixi run --manifest-path impl/packaging/env_recipe_define/pixi.toml verify_env"
+env_shell = "pixi shell --manifest-path impl/packaging/env_recipe_define/pixi.toml"

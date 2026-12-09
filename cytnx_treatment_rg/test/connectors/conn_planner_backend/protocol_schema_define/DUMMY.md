@@ -1,0 +1,1 @@
+DUMMY mirror for connectors/conn_planner_backend/protocol_schema_define

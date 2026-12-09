@@ -1,0 +1,1 @@
+DUMMY: packaging/version_manifest_sync covered by contracts or array_matrix_multiply_test under Pixi.\n
