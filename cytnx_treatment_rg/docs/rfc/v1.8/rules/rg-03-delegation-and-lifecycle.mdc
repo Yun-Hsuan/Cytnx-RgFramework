@@ -1,0 +1,77 @@
+---
+description: "RFC 1.8 Delegation Ordinance, Lifecycle Process Timeline, and On-Demand Part 3 Pointer (living law)"
+alwaysApply: true
+doc_id: rg_03_delegation_and_lifecycle
+tier: TIER_3_DELEGATION_AND_LIFECYCLE
+scope: GLOBAL
+mutability: META_NORMATIVE
+authority: TIER_0_HUMAN
+state: DRAFT_RFC18_REGISTERED
+derives_from: docs/rfc/v1.8/aise_rfc_1.8.md#Chapter-1.3-and-Part-2
+---
+
+# DELEGATION ORDINANCE AND LIFECYCLE (RFC 1.8)
+
+Cannot derogate `rg-01` or `rg-02`.
+
+## 1.3.0-1.3.3 Delegation Ordinance (`Sigma_syntax` and `plane_law_pack`)
+
+- **Fixed Syntax (`1.3.0`)**: `Sigma_syntax` is the single contract grammar for `.prg`, `.rg`, `.trg`. Unregistered directive/key => `FATAL_ERR: ERR_UNREGISTERED_CONTRACT_SYNTAX`.
+- **Universal Core (`1.3.1`)**: Core shapes live in `docs/rfc/v1.8/aise_rfc_1.8.md` Part 3 (`3.1` `.prg`, `3.2.0` `.rg`, `3.3.0` `.trg` 12 edge keys + `3.0.1` pair scan). Waiving any Core table/key => `FATAL_ERR: ERR_PROFILE_WAIVES_CORE_SYNTAX`.
+- **Profile (`1.3.2`)**: `plane_law_pack` = required sections 0-6 embedded as TOML tables inside the plane's **top** `PLANE_PRG` (`SPACE_PRG` `[[planes]].prg_path`; NOT a fourth file kind, NOT side `*.toml` files). Child regions inherit via `parent_cka`.
+  - Section 0 (`contract_syntax_profile`): `core_non_derogation = true`, `prg_profile` (optional subset of `{DOMAIN_CORE, PORT, ADAPTER}`), `rg_profile` (`predicates` + embedded `rg_vocabulary`), `trg_profile` (embedded `trg_vocabulary`; MUST NOT add a 13th `.trg` edge key).
+  - Sections 1-6: `naming_law` (incl. `host_manifests`), `ast_binding`, `capability_whitelist`, `domain_invariants`, `test_projection` (`draft_test_rw = true`), `draft_fill_notes`.
+  - Missing section 0 => `ERR_PLANE_SYNTAX_PROFILE_UNDEFINED`. Missing any of sections 0-6 => `ERR_INCOMPLETE_DOMAIN_LAW_SKILL` and blocks `impl/` writes (`ERR_UNBOUND_PLANE_LAW_SKILL`).
+
+## 2.1 Site Enforcement Order (Sole Process Timeline)
+
+```text
+0. Census DRAFT: A_draft appends/updates owning PLANE_PRG [[sites]] row (and [[intra_plane_edges]] if wiring)
+   BEFORE minting that site's .rg, .trg, impl/, or test/.
+1. Site proto & impl (while DRAFT / FRACTURE_VERIFY):
+   Write .rg -> .trg BEFORE impl/ and test/. A_draft MUST NOT SET_STATE(AUTHORIZED).
+   .trg bootstrap: initial .trg MAY use [[edges]] = [] and source_digest = "sha256:PENDING_IMPL".
+   After local test/<stem>/ run passes, A_draft MUST rebuild .trg with real sha256 and 12-key line spans
+   BEFORE handoff (PENDING_IMPL is not handoff-ready).
+2. Tier 0 HUMAN reviews owning .prg census and .rg (not .trg as human surface), SET_STATE(AUTHORIZED),
+   stamps human_audit, freezes proto (delta(proto) == 0).
+3. A_checker runs ONLY after step 2 on state == AUTHORIZED (READ_ONLY; WRITE(*) forbidden).
+4. A_repair runs after Checker findings on an AUTHORIZED site: R/W impl/<single_site> only; WRITE(proto) forbidden.
+   If repair changes entry bytes, A_draft rebuilds that site's .trg index only (proto stays frozen unless Tier 0 reopens).
+```
+
+Cardinality: `repo_root` = 1 `SPACE_PRG`, 0 `.rg/.trg`; each `PLANE` region = 1 `PLANE_PRG`, `len([[sites]])` `.rg/.trg` pairs; `_topo_*` = 0 `.prg`, 1:1 micro `.rg/.trg` pairs.
+
+## 2.2 Bootstrap Order and Incremental DRAFT Growth
+
+```text
+1. Mint sole SPACE_PRG at <repo_root>/root_space_bind.prg (no SPACE triad).
+2. Register planes in [[planes]]; mint each top PLANE_PRG with required sections 0-6; state = "DRAFT".
+3. Register inter-plane 1-to-1 connectors on SPACE_PRG [[cross_plane_connectors]] only.
+4. Under each plane region: DRAFT [[sites]] / [[intra_plane_edges]], then .rg -> .trg -> impl/ + test/ (2.1).
+5. If >= 2 planes share DTOs, register SSOT plane (1.2.8) before consumers authorize.
+```
+
+- **Incremental DRAFT growth**: `A_draft` is NOT required to design or mint every plane and site in one shot. Start with a minimal runnable vertical slice (`SPACE_PRG` + initial plane + first site), verify locally, and expand `[[sites]]`, `[[subplanes]]`, or `[[planes]]` iteratively via the `2.6` DRAFT loop. The `1.2.8` non-empty check applies at bootstrap completion / handoff / `AUTHORIZED`.
+
+## 2.3-2.4 Fracture and Purge Sentinel
+
+- **Fracture (`2.3`)**: near `L_max`, mint micro `.rg` (`FRACTURE_VERIFY`) + micro `.trg` (no `state`) under `proto/<site>/_topo_*/`; re-enter `2.1`; Tier 0 authorizes micro `.rg`.
+- **Purge sentinel (`2.4`)**: non-draft token outside `{DRAFT, FRACTURE_VERIFY, AUTHORIZED}` stamped by Tier 0 on forged `.prg`/`.rg` for Checker-only Purge (carrier deferred to Checker scope).
+
+## 2.6 Alive Path (Iteration, Reopen, and Handoff)
+
+`A_draft` MUST NOT face a dead end. First-round census and `.rg` values are revisable guesses.
+- **DRAFT loop** (`state in {DRAFT, FRACTURE_VERIFY}`): self-check, human verbal reject, or failed local test => `A_draft` revises census / `.rg` / `.trg` / `impl` / `test` directly, re-entering `2.1` order for touched sites and rebuilding `.trg` after impl changes. No Tier 0 action needed.
+- **AUTHORIZED loop** (`state == AUTHORIZED`): changing `.rg` or census semantics REQUIRES Tier 0 HUMAN to reopen touched `.prg`/`.rg` back to `DRAFT` (default granularity: per site + related census row, not whole repo). Digest-only mismatch => `A_draft` rebuilds `.trg` only.
+- **Handoff to Tier 0**: ready for each touched site when (1) census row exists, (2) `.rg`, `.trg`, `impl/<stem>/`, `test/<stem>/` mirror exists, (3) `.trg` is rebuilt (`source_digest != "sha256:PENDING_IMPL"`), and (4) local `test/` experiment passes. `human_audit` stays `"PENDING"`.
+- **Anti-self-escalation**: `A_draft` MUST NEVER `SET_STATE(AUTHORIZED)` or edit frozen `AUTHORIZED` proto (`ERR_RBAC_PRIVILEGE_ESCALATION => TOTAL_ROLLBACK`).
+
+## On-Demand Paradigm Reference and DO NOT LOAD List
+
+- **Read on demand when authoring contracts**: `docs/rfc/v1.8/aise_rfc_1.8.md` Part 3 (`3.0.0` canonical section 0-6 TOML schema + embedded `rg_vocabulary`/`trg_vocabulary`, `3.0.1` pair scan, `3.1` `.prg` fields/examples, `3.2.0-3.2.4` `.rg` Core/SSOT, `3.3.0` `.trg` 12 edge keys).
+- **DO NOT LOAD as living law or test oracle**:
+  - `docs/rfc/v1.6/aise_rfc_1.6.md`
+  - `docs/rfc/v1.7/aise_rfc_1.7.md`
+  - `docs/rfc/v1.7/rules/`
+  - `docs/rfc/v1.8/aise_rfc_1.8_journey_excerpts.md`

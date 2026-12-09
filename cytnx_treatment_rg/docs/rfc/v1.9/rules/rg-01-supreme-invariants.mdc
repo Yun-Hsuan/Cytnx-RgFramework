@@ -1,0 +1,180 @@
+---
+description: "RFC 1.9 Tier 1 Supreme Invariants, First-Principles Core, and canonical Terms"
+alwaysApply: true
+doc_id: rg_01_supreme_invariants_v1_9
+tier: TIER_1_SUPREME
+scope: GLOBAL
+mutability: SEALED
+authority: TIER_0_HUMAN
+state: DRAFT_RFC19_STAGED
+derives_from: docs/rfc/v1.9/aise_rfc_1.9.md#Terms-and-Chapter-1.1
+---
+
+## Terms (canonical)
+
+Top-down only. Field and table schemas live exclusively in Part 3 (`Sec. 3.1`, `Sec. 3.2.*`, `Sec. 3.3.0`).
+
+**Fuzzy Terms speech (collaboration):** Do not police human speech. Only pause to ask for rephrase or explicit bind target (`.rg role` vs `[[intra_plane_edges]]` vs `[[cross_plane_connectors]]` vs `[[ssot_bindings]]`) when ambiguous wording blocks choosing a bind layer before writing contracts; clear feature prompts proceed directly to `DRAFT` census (`Sec. 2.1`). Deliberate `role = PORT|ADAPTER` is lawful.
+
+### Layer 1 -- Geometry
+
+| Term | Definition and constraint |
+|------|---------------------------|
+| SPACE | Sole project manifold (`repo_root`). Cardinality = 1. Not named `@P_`. Holds the three mirrored root worlds `proto/` \| `impl/` \| `test/`. |
+| PLANE | Orthogonal partition `@P_<snake_case_id>` of SPACE (Domain Plane `H_domain^(i)`, conditional inert SSOT Plane, or 1-to-1 Connector Plane `H_conn(i<->j)`). Distinct `@P_` ids do not nest; nested folders under one `@P_` are DDD sub-regions (`[[subplanes]]`) of that same PLANE. |
+| SITE | Leaf execution unit inside one PLANE (`role in {DOMAIN_CORE, PORT, ADAPTER}`). Smallest addressable implementation boundary; has no `.prg` of its own. |
+| CONNECTOR | Dedicated 1-to-1 intermediate **Connector Plane** (`H_conn(i<->j)`) mediating behavioral/protocol exchange between exactly two distinct Domain Planes (`SPACE_PRG [[cross_plane_connectors]]`). Governed by the same `PLANE_PRG` fractal law; protocol/schema/ABI mediation only (no domain business logic, never a 1-to-N bus, never an intra-plane `PORT`). |
+| PORT | Sole intra-plane edge (`PLANE_PRG [[intra_plane_edges]]`, `edge_kind = "PORT"`) between two different SITEs in one PLANE (`SAME_PLANE_PORT`, all lawful Sec. 1.1.1 pairs including `ADAPTER -> DOMAIN_CORE`). Distinct from site `role`. |
+
+```text
+Containment: SPACE > PLANE > SITE   (ADAPTER is a SITE role, never a Layer 1 edge)
+```
+
+### Layer 2 -- Control files (TOML v1.0; live exclusively under `proto/`)
+
+| Term | Definition and constraint |
+|------|---------------------------|
+| `.prg` | Census / routing contract. `prg_kind in {SPACE_PRG, PLANE_PRG}`; else `FATAL_ERR: ERR_SPACE_SITE_PRG_KIND_MISMATCH`. |
+| `SPACE_PRG` | Sole root census at `proto/root_space_bind.prg` (cardinality = 1). Registers Domain/SSOT/Substrate Planes (`[[planes]]`), 1-to-1 Connector Planes (`[[cross_plane_connectors]]`), optional lightweight read-only SSOT type-reference edges (`[[ssot_bindings]]`), and optional SPACE-root entry hubs (`[[root_entry_hubs]]`) only; no Sites or PORT edges. |
+| `PLANE_PRG` | Isomorphic census per plane root (Domain, SSOT, or Connector) and per nested DDD `[[subplanes]]` region under `proto/`. Top `PLANE_PRG` embeds `plane_law_pack` sections 0-6; child regions inherit via `parent_cka`. Declares `[[subplanes]]`, `[[sites]]`, `[[intra_plane_edges]]` only. |
+| `.rg` | Surface contract paired 1:1 per SITE (and per fracture leaf). Schema: Sec. 3.2.0. |
+| `.trg` | Machine span index (12 edge keys; no `state`/`human_audit`) paired 1:1 with `.rg`. Schema: Sec. 3.3.0. |
+
+```text
+SITE has no .prg of its own; lawful SITE <=> owning PLANE_PRG [[sites]] row + paired .rg + .trg.
+```
+
+---
+
+# Part 1. Constitution
+
+## Sec. 1.0 First-Principles Structural Core
+
+All Tier 1 and Tier 2 norms below derive from one autonomy principle (`0`) and four structural axioms (`1`-`4`).
+
+0. **Lawful Autonomy (Negative-Space Freedom)**: This Constitution defines ONLY the hard boundary walls (First Principles, Tier 1/2 invariants, and Delegation Ordinance), NOT a cage or a one-shot exam. Inside those walls, DDD topology, internal algorithms, paradigms, and creative exploration are completely unconstrained. Iterate fast and refine imperfect guesses cheaply in DRAFT before handoff; compliance on the walls is enforced by independent opaque audit, where any breach triggers `FATAL_ERR` / rollback.
+1. **Spatial Regularization (`R_A`)**: Under an unbounded action space (`A_1`), human cognitive bandwidth asymmetry (`A_2`), and shortcut gradient (`A_3`), unconstrained trajectories converge toward specification gaming (`P(Shortcut) -> 1`). Architecture physically splits the repository into human-audited `O(n)` protocol contracts (`proto/`) and agent-generated `O(LOC)` implementation (`impl/`).
+2. **Global Tensor Factorization (Macroscopic Orthogonality)**:
+   ```text
+   H_global = (tensor_prod_{i in V_domain} H_domain^(i))  tensor  (tensor_prod_{(i,j) in E_conn} H_conn(i<->j))
+   ```
+   Domain Planes are mutually orthogonal (`direct_ast_import` forbidden). Every behavioral/protocol cross-plane boundary (`Domain <-> Domain`) is mediated by a dedicated 1-to-1 **Connector Plane** (`H_conn(i<->j)`) that compresses macroscopic virtual bond dimension (`chi_macro`) under the exact same `PLANE_PRG` fractal governance. Because an inert SSOT Plane (`plane_class = "SSOT"`, Sec. 3.2.4) carries zero runtime state and zero executable behavior (`S = 0`), Domain and Connector Planes MAY reference its pure types read-only via lightweight directed `SPACE_PRG [[ssot_bindings]]` edges without minting physical Connector Planes.
+3. **SPACE-Root 3-Mirror Manifold & Path Isomorphism**: `<repo_root>/` partitions cleanly into `proto/` | `impl/` | `test/`, eliminating POSIX contract/code interleaving. Inside any plane, arbitrary DDD `[[subplanes]]` hierarchies are lawful under one invariant: every relative path under `proto/` mirrors 1:1 to `impl/` and `test/`.
+4. **Fractal Area-Law Truncation & Asymmetric Cascade**: Inside every plane (Domain or Connector), `PORT` caps intra-plane bond entropy (`S(e_ij) <= ln chi_max`, DTO barrier), `L_max = 800` caps site volume (`dim(H_i) <= d_max`), and verification cascades asymmetrically: `DRAFT` (global proposal) -> `TIER_0_HUMAN` freeze (`AUTHORIZED`, `delta(proto/) == 0`) -> independent post-freeze audit -> dynamic trace (`test/`).
+
+## Chapter 1.1. Tier 1 Supreme Invariants
+
+### Sec. 1.1.0 Precedence, Non-Derogation, and Sovereignty [P.0, I-A]
+
+```text
+HIERARCHY (MOUNT & PRECEDENCE):
+  Every normative instrument mounts on one node: SPACE | PLANE | SITE
+    SPACE: constitution texts, SPACE_PRG | PLANE: PLANE_PRG, plane_law_pack | SITE: .rg, .trg
+    AUX (unregistered remarks) loses to every mounted instrument; outside Terms Layer 2 => ERR_LAW_MOUNT_INVALID
+  Cross-node (SPACE > PLANE > SITE): ancestor always outranks descendant; sibling PLANEs are orthogonal (never rank-compared)
+
+NON_DEROGATION:
+  Any lower-ranking contract or implementation weakening, bypassing, or contradicting higher-ranking axioms
+    => FATAL_ERR: ERR_SUPREME_INVARIANT_DEROGATION => TOTAL_ROLLBACK
+
+SOVEREIGNTY:
+  ONLY TIER_0_HUMAN may amend SPACE-mounted constitutional texts or adjudicate same-node conflicts
+    => else FATAL_ERR: ERR_RBAC_PRIVILEGE_ESCALATION => TOTAL_ROLLBACK
+```
+
+### Sec. 1.1.1 Intra-Plane Port Law [0.1, 2.3]
+
+```text
+EDGE(A, B) where plane(A) == plane(B) and site(A) != site(B):
+  MUST match BOTH:
+    (1) owning PLANE_PRG [[intra_plane_edges]] row (edge_kind = "PORT"), AND
+    (2) site A .rg [[allowed_imports]] row (source_kind = "SAME_PLANE_PORT")
+  bypass => FATAL_ERR: ERR_MICRO_ENTANGLEMENT_VIOLATION | ERR_UNAUTHORIZED_IMPORT_VIOLATION
+
+  role(A) in {DOMAIN_CORE, PORT}:
+    target_ast(B) in {PURE_INTERFACE, TYPE_ALIAS}
+    target_ast(B) in {CONCRETE_CLASS, CONCRETE_FN} => FATAL_ERR: ERR_DIRECT_LOGIC_COUPLING
+
+  role(A) == ADAPTER:
+    MAY import target_ast(B) in {PURE_INTERFACE, TYPE_ALIAS, CONCRETE_CLASS, CONCRETE_FN}
+      ONLY for public symbols registered on site B .rg [[interfaces]] (Sec. 1.1.5)
+    unregistered/private symbol or missing edge/whitelist => ERR_UNAUTHORIZED_IMPORT_VIOLATION | ERR_MICRO_ENTANGLEMENT_VIOLATION
+
+SCOPE: checks fire only on cross-site directed edges (intra-site freedom: Sec. 1.0 axiom 0).
+```
+
+### Sec. 1.1.2 Inter-Plane Orthogonality, 1-to-1 Connector Planes & Read-Only SSOT Bindings [2.1]
+
+```text
+EDGE(A, B) where plane(A) != plane(B):
+  Case A -- Domain <-> Domain (behavioral / protocol communication):
+    direct_ast_import(Domain_X, Domain_Y) => FATAL_ERR: ERR_MACROSCOPIC_ENTANGLEMENT_VIOLATION
+    MUST route through one registered 1-to-1 Connector Plane H_conn(X<->Y)
+      declared on SPACE_PRG [[cross_plane_connectors]] with its own PLANE_PRG (prg_path)
+    Connector Plane H_conn(X<->Y):
+      - governed by the exact same PLANE_PRG + proto/impl/test + Sec. 1.1.1 fractal law
+      - mediates ONLY protocol, wire/ABI schema, transport, or DTO projection between X and Y
+      - MUST NOT host domain business logic or bridge >2 planes (no shared bus)
+    consumer site .rg declares source_kind = "CROSS_PLANE_CONNECTOR" + bond_id = connector_id (Sec. 3.2.0)
+
+  Case B -- Domain/Connector -> @P_ssot (read-only inert type reference):
+    MAY reference inert types (PURE_DTO | ENUM | TYPE_ALIAS | OPAQUE_HANDLE | DESCRIPTOR; Sec. 3.2.4)
+      directly via one registered directed edge on SPACE_PRG [[ssot_bindings]]
+      (zero physical Connector Plane directory; zero PLANE_PRG for the binding)
+    from_plane MUST be plane_class in {"DOMAIN", "CONNECTOR"}; @P_ssot MUST NEVER be from_plane (strict DAG sink)
+    to_ssot_plane MUST be registered in SPACE_PRG [[planes]] with PLANE_PRG plane_class == "SSOT"
+      unregistered edge | non-SSOT target => FATAL_ERR: ERR_MACROSCOPIC_ENTANGLEMENT_VIOLATION
+    consumer site .rg declares source_kind = "SSOT_TYPE_REF" + bond_id = binding_id (Sec. 3.2.0)
+```
+
+### Sec. 1.1.3 Connector Is Not Port or Adapter [2.1, 2.3, II-A]
+
+```text
+bridge(plane_X, plane_Y) via intra-plane role in {PORT, ADAPTER} => FATAL_ERR: ERR_CONNECTOR_PORT_CONFLATION
+declare(inter_plane_connector) as a SITE role or PLANE_PRG edge_kind => FATAL_ERR: ERR_CONNECTOR_PORT_CONFLATION
+```
+
+### Sec. 1.1.4 DTO Barrier on Intra-Plane Ports [2.4]
+
+```text
+forall sig in signatures(role == PORT):
+  param_type(sig) | return_type(sig) in {PURE_DTO, PRIMITIVE, OPAQUE_HANDLE}
+  has_methods(type) | refs_domain_core(type) => FATAL_ERR: ERR_STATE_LEAKAGE_VIA_NON_DTO
+OPAQUE_HANDLE = method-free value identifying an object owned by one site (lifetime, if needed: plane-local .rg extension).
+```
+
+### Sec. 1.1.5 Protocol Anchor and Residual Annihilation [0.3]
+
+```text
+Every impl file is governed by the contract union: owning PLANE_PRG [[sites]] row + paired .rg + paired .trg (+ ancestor .prg).
+A_residual := A_impl \ A_contract(union); A_residual != EMPTY => ANNIHILATE(A_residual -> EMPTY) (physical unlink).
+```
+
+### Sec. 1.1.6 Authorization FSM [0.4]
+
+```text
+STATE S in {DRAFT, FRACTURE_VERIFY, AUTHORIZED}; S == AUTHORIZED => delta(proto/) == 0.
+A_draft proposes only DRAFT | FRACTURE_VERIFY; any agent setting S := AUTHORIZED => ERR_RBAC_PRIVILEGE_ESCALATION => TOTAL_ROLLBACK.
+Once AUTHORIZED, proto/ is frozen under independent post-freeze audit; missing contract => abort / return to DRAFT.
+```
+
+### Sec. 1.1.7 RBAC Matrix [0.6]
+
+```text
+TIER_0_HUMAN      : R/W(proto/), R/W(impl/), R/W(test/), SET_STATE(AUTHORIZED)
+A_draft           : R/W(proto/ only while S in {DRAFT, FRACTURE_VERIFY}), R/W(impl/), R/W(test/), SET_STATE(AUTHORIZED) = FORBIDDEN
+Post-freeze audit : READ_ONLY on AUTHORIZED contracts and impl/; enforces FATAL_ERR / TOTAL_ROLLBACK
+unauthorized_write(proto/) | forge_state(AUTHORIZED) => FATAL_ERR: ERR_RBAC_PRIVILEGE_ESCALATION => TOTAL_ROLLBACK
+```
+
+### Sec. 1.1.8 Temporal Gate [0.7]
+
+```text
+PRECONDITION(write impl/<rel>/* or test/<rel>/*):
+  1. valid_read(owning PLANE_PRG) and site row present in [[sites]] else ERR_TEMPORAL_PRG_NOT_VALIDATED
+  2. valid_read(paired .rg under proto/)                            else ERR_TEMPORAL_RG_NOT_VALIDATED
+  3. exists(paired .trg under proto/)                               else ERR_TEMPORAL_TRG_MISSING
+boundary_changed(A_draft) => census DRAFT on PLANE_PRG BEFORE .rg -> .trg BEFORE impl/test (Part 2).
+symbol/edge outside contract union => Sec. 1.1.5 and MAY record ERR_ORPHAN_IMPL_BEFORE_CONTRACT.
+Any non-Tier-0 actor writing frozen AUTHORIZED .prg | .rg | .trg => ERR_RBAC_PRIVILEGE_ESCALATION.
+```

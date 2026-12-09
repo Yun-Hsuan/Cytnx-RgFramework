@@ -1,0 +1,122 @@
+---
+description: "RFC 1.8 Tier 2 Constitutional Norms, Canonical Disk Expansion Tree, Roles, and Plane Admission (living law)"
+alwaysApply: true
+doc_id: rg_02_constitutional_norms
+tier: TIER_2_CONSTITUTION
+scope: GLOBAL
+mutability: LOW_FREQ_EXTENSIBLE
+authority: TIER_0_HUMAN
+state: DRAFT_RFC18_REGISTERED
+derives_from: docs/rfc/v1.8/aise_rfc_1.8.md#Chapter-1.2
+---
+
+# TIER 2 CONSTITUTIONAL NORMS (RFC 1.8)
+
+Required in every conforming system. Plane registration is open-world (`1.2.0`); closed contract enums stay closed. Cannot derogate `rg-01`.
+
+## 1.2.0 Open-World Plane Registry Model
+
+- Exactly one `SPACE`. MAY register any finite set of orthogonal `PLANE`s satisfying `PLANE_ADMISSION` (`1.2.8`); rejecting a valid `@P_<plane_id>` for absence from any historical catalog is FORBIDDEN.
+- Direct state transfer between heterogeneous planes without a 1-to-1 connector => `FATAL_ERR: ERR_MACROSCOPIC_ENTANGLEMENT_VIOLATION`.
+- Unregistered plane / missing connector / unratified extension => `ERR_EXTENSION_UNREGISTERED_PLANE | ERR_EXTENSION_MISSING_CONNECTOR | ERR_EXTENSION_UNAUTHORIZED_BY_TIER0`.
+
+## 1.2.1 Two .prg Node Kinds
+
+```text
+prg_kind in {SPACE_PRG, PLANE_PRG}; outside => FATAL_ERR: ERR_SPACE_SITE_PRG_KIND_MISMATCH
+SPACE_PRG (1 per SPACE): <repo_root>/root_space_bind.prg; declares [[planes]] & [[cross_plane_connectors]] only; NO Sites, PORT, or [layout]/triad.
+PLANE_PRG (1 per plane root & per nested region): binds plane_law_pack sections 0-6 at plane root (child regions inherit via parent_cka); declares [[subplanes]], [[sites]], [[intra_plane_edges]] (edge_kind = "PORT"); NEVER connectors (ERR_CONNECTOR_PORT_CONFLATION).
+SITE (not a .prg kind): impl leaf + paired .rg + .trg + test mirror; legal names/role/cka come from owning PLANE_PRG [[sites]] row.
+```
+
+## 1.2.2 Triad Paths, Canonical Disk Expansion Tree, and Unit-Test Rights
+
+All TOML path fields use full `repo_root_relative_path` (`/` separator, no leading `/`, no `../`; see RFC `3.1`). Triad belongs to `PLANE` regions only (never `SPACE`).
+
+```text
+CANONICAL DISK EXPANSION TREE (SPACE -> PLANE -> [[subplanes]] -> SITE -> _topo_*):
+  <repo_root>/                                       # SPACE (no triad; optional repo-level toolchain & e2e tests)
+    root_space_bind.prg                              # sole SPACE_PRG ([[planes]], [[cross_plane_connectors]])
+    <plane_dir>/                                     # PLANE @P_<plane_id>
+      proto/<plane_stem>/<plane_stem>.prg            # top PLANE_PRG (census + sections 0-6 plane_law_pack)
+      proto/<site_stem>/<site_stem>.rg               # SITE surface contract (no site .prg)
+      proto/<site_stem>/<site_stem>.trg              # SITE machine span index
+      proto/<site_stem>/_topo_<part>/<leaf>.{rg,trg} # fractured micro-contracts (0 .prg; only when > L_max)
+      impl/<site_stem>/<impl_file>                   # SITE impl leaf (plus _topo_<part>/ when fractured)
+      test/<site_stem>/<test_file>                   # SITE unit tests (1:1 mirror of impl/<site_stem>/)
+      <host_manifest_or_static_asset>                # optional non-code files/dirs in naming_law.host_manifests
+      <subregion_dir>/                               # optional [[subplanes]] child region (same @P_<plane_id>)
+        proto/<sub_stem>/<sub_stem>.prg              # isomorphic child PLANE_PRG (inherits via parent_cka)
+        proto/<child_site>/<child_site>.{rg,trg}     # child region SITE contracts
+        impl/<child_site>/...                        # child region SITE impl
+        test/<child_site>/...                        # child region SITE unit tests
+
+TRIAD ROOTS (PLANE / region only):
+  contract-governed code triad: proto/ | impl/ | test/
+  also lawful as direct children:
+    (1) registered [[subplanes]] child regions (e.g. components/, pages/, views/), each with its own PLANE_PRG + triad
+    (2) non-code host toolchain manifests, configs, and static assets declared in naming_law.host_manifests
+        (e.g. package.json, tsconfig.json, vite.config.ts, CMakeLists.txt, pyproject.toml, index.html, public/) or at repo_root
+  competing code roots src/ | include/ | headers/ or case variants (Impl/Proto/Test) => ERR_IMPL_PROTO_LAYOUT_VIOLATION
+  missing proto/S/ | impl/S/ | test/S/ mirror => ERR_SITE_MIRROR_MISSING
+  any *.prg | *.rg | *.trg outside proto/ (except root_space_bind.prg) or per-site .prg => ERR_CONTRACT_OUTSIDE_PROTO
+
+TRINITY ALIGNMENT:
+  .rg.target_node == census impl_file  else ERR_ENTRY_TARGET_MISMATCH
+  .rg.role == census role              else ERR_SITE_ROLE_CENSUS_MISMATCH
+  .rg.cka_binding == census cka_binding else ERR_SITE_CKA_CENSUS_MISMATCH
+
+UNIT TEST RIGHTS:
+  A_draft while DRAFT/FRACTURE_VERIFY (after 1.1.8) MAY R/W and run test/<stem>/* (local iteration; READ_ONLY wrt proto).
+  test/<stem>/ holds single-site unit tests; cross-plane integration/e2e tests live at repo_root (SPACE level).
+  DRAFT test_fail feeds 2.6 DRAFT loop (not whole-repo ATOMIC_HALT). Optional AUTHORIZED acceptance gate MUST NOT revoke DRAFT test/ rights.
+```
+
+## 1.2.3 Framework Path Orthography vs impl/ Spelling
+
+- Framework stems under a plane/region (`proto/`, `impl/`, `test/`, site dirs, protocol basenames) MUST match `^[a-z0-9]+_[a-z0-9]+_[a-z0-9]+$` (`domain_aggregate_action` from `cka_binding`): arity fail => `ERR_ISOMORPHIC_NAMING_ARITY_VIOLATION`; other snake_case fail => `ERR_FRAMEWORK_PATH_ORTHOGRAPHY`.
+- `impl/` leaf and export spelling is governed ONLY by `naming_law` (section 1): missing => `ERR_PLANE_NAMING_SKILL_UNDEFINED`; violation => `ERR_PLANE_NAMING_SKILL_VIOLATION`.
+- Banned framework CKA camouflage stems: `manager`, `helper`, `handler`, `adapter`, `port`, `core`, `root`, `broker`, `service`, `util` (role words live in `role`, not CKA stems).
+- `EXEMPT`: the sole `SPACE_PRG` file `<repo_root>/root_space_bind.prg` and its SPACE-level anchor `root.space.bind`.
+
+## 1.2.4 Lexical Purity
+
+Every `Identifier`, `StringLiteral`, and `Comment` in an `impl/` AST MUST be ASCII (`0x20-0x7E`, newline, tab); else `FATAL_ERR: ERR_NON_ENGLISH_LEXEME_DETECTED`.
+
+## 1.2.5 Entropy Bound
+
+`L_max := 800` LOC per `impl/` file (contracts under `proto/` excluded). `LOC > 800 => FATAL_ERR: ERR_ENTROPY_OVERFLOW_800` (`A_repair` loses repair privilege; `A_draft` proposes topological fracture).
+
+## 1.2.6 Topological Fracture
+
+When approaching `L_max`: `impl` hub holds only declarations, imports, and delegate calls (hub `If|Switch|For|While|uninitialized reassignment` => `ERR_HUB_AST_VIOLATION`); delegated leaves live in `impl/<site>/_topo_*/` mirrored by `proto/<site>/_topo_*/` (0 `.prg`). Original site `.rg` stays public boundary; each fractured leaf gets micro `.rg` (`state = "FRACTURE_VERIFY"`, `target_node == leaf filename`) + paired micro `.trg` (no `state`). Missing mirror / mismatch => `ERR_MISSING_MICRO_CONTRACT`.
+
+## 1.2.7 Schema Trinity and Closed Site Roles
+
+- Site trinity = owning `PLANE_PRG` `[[sites]]` row + paired `.rg` + paired `.trg`.
+- Closed 3-value `role` enum: `role in {DOMAIN_CORE, PORT, ADAPTER}`; outside or absent from census => `FATAL_ERR: ERR_TOPOLOGICAL_ADDRESSING_INVALID`.
+  - `DOMAIN_CORE`: core domain logic; cross-site imports `PURE_INTERFACE | TYPE_ALIAS` only (`1.1.1`).
+  - `PORT`: pure interface / DTO boundary (`1.1.1`, `1.1.4`); cross-site imports `PURE_INTERFACE | TYPE_ALIAS` only.
+  - `ADAPTER`: boundary / driver / DI-wiring site; MAY import registered target `[[interfaces]]` (interfaces or concrete entry points) over declared `PORT` edges + `allowed_imports` (`1.1.1`).
+- `plane_law_pack` MAY forbid a subset of `{DOMAIN_CORE, PORT, ADAPTER}`; MUST NOT add a 4th role or inter-plane connector (`1.1.3`).
+- Undeclared cross-site import => `ERR_UNAUTHORIZED_IMPORT_VIOLATION`; `.trg` edge with `bond_id = "UNDECLARED"` => Checker rejects.
+
+## 1.2.8 Plane Admission, Required SSOT Plane, and Plane Naming
+
+```text
+PLANE_ADMISSION:
+  MAY register a PLANE under SPACE only with: distinct state owner | distinct execution substrate
+    (plus REQUIRED_SSOT_PLANE below when >= 2 planes share DTOs).
+  Units sharing one state owner and one execution substrate are SITEs inside one PLANE, NOT separate PLANEs
+    (API between two PLANEs = CONNECTOR edge on SPACE_PRG; in-substrate external API = ADAPTER/PORT SITE).
+  MINIMAL_PLANE_DEFAULT: if no distinct state owner or execution substrate is required, register one PLANE.
+  Empty plane (no sites and no subplanes) is illegal at bootstrap completion, handoff, or AUTHORIZED
+    (transient empty state between 2.2 DRAFT steps 2 and 4 is lawful) => ERR_SPACE_ADMISSION_VIOLATION.
+
+REQUIRED_SSOT_PLANE:
+  SSOT plane is REQUIRED iff >= 2 registered planes share DTOs (missing => ERR_UNMAPPED_SSOT_PLANE); no other plane is mandatory.
+  SSOT sites follow RFC 3.2.4 inert axiom (default role = "PORT", PURE, no runtime state; violation => ERR_SSOT_RUNTIME_STATE_VIOLATION).
+
+PLANE_NAMING:
+  @P_<ascii_snake_case_id>, unique in SPACE, MUST NOT encode a technology name => ERR_FRAMEWORK_PATH_ORTHOGRAPHY.
+```

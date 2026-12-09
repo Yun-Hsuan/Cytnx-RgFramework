@@ -1,12 +1,12 @@
 ---
-description: Delegation ordinance. Fixed contract syntax and space profile rules from docs/rfc/aise_rfc_1.7.md IV-B. Always loaded. Meta-normative.
-alwaysApply: true
+description: "ARCHIVED pre-1.8. DO NOT LOAD. Not living law. Historical SITE_PRG-era delegation copy."
+alwaysApply: false
 doc_id: rg_03_delegation_ordinance
 tier: TIER_4_PARADIGM
 scope: GLOBAL
 mutability: META_NORMATIVE
 authority: TIER_0_HUMAN
-state: DRAFT
+state: ARCHIVED_DO_NOT_LOAD
 derives_from: docs/rfc/aise_rfc_1.7.md#IV-B
 ---
 

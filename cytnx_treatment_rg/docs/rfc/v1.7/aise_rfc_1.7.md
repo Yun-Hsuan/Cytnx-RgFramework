@@ -2,7 +2,7 @@
 
 **Version**: 1.7.0-DRAFT (Four-Tier Legal Hierarchy; Open-World Extension Paradigm; Unified Authoring Schema; Agent Bootstrap & Carrier Delegation)
 **Target**: AISE Static Verification Engine, Governance Carriers, and Autonomous Agents
-**Status**: DRAFT (Pending Tier 0 Human Ratification)
+**Status**: DO NOT LOAD — SUPERSEDED BY RFC 1.8.0-DRAFT (historical only; not living law)
 **Baseline Preservation**: All normative clauses from RFC 1.6.2 (`docs/aise_rfc_1.6.md`, lines 11-539) are preserved verbatim with original section identifiers intact. Only their structural tier placement has been reorganized, supplemented by newly authored governance sections (`P.0`, `I-A`, `II-A`, `III-A`, `IV-A`, `IV-B`, `IV-C`).
 
 ---

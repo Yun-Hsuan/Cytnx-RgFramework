@@ -2,7 +2,7 @@
 
 **Version**: 1.6.2 (Ultra-Strict Compiler Standard and Formal Topology; Temporal Gate; Physical Layout (`impl`/`proto`) + Dual Orthography)
 **Target**: AISE Static Verification Engine and Autonomous Agents
-**Status**: ENFORCED (Non-Derogable)
+**Status**: DO NOT LOAD — SUPERSEDED BY RFC 1.8.0-DRAFT (historical only; not living law)
 
 ---
 
