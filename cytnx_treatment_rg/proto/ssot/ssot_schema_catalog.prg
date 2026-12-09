@@ -120,6 +120,46 @@ aggregate = "network"
 action = "define"
 
 [[intra_plane_edges]]
+edge_id = "edge_handle_to_dtype"
+edge_kind = "PORT"
+from_cka = "schema.handle.define"
+to_cka = "schema.dtype.define"
+intent = "ColdPlanResult DenseBufferView use Dtype"
+
+[[intra_plane_edges]]
+edge_id = "edge_handle_to_layout"
+edge_kind = "PORT"
+from_cka = "schema.handle.define"
+to_cka = "schema.layout.define"
+intent = "DenseBufferView use LayoutDesc"
+
+[[intra_plane_edges]]
+edge_id = "edge_handle_to_network"
+edge_kind = "PORT"
+from_cka = "schema.handle.define"
+to_cka = "schema.network.define"
+intent = "ColdPlanResult embeds network DTOs"
+
+[[intra_plane_edges]]
+edge_id = "edge_network_to_dtype"
+edge_kind = "PORT"
+from_cka = "schema.network.define"
+to_cka = "schema.dtype.define"
+intent = "OpRequestSpec uses Dtype"
+
+[[intra_plane_edges]]
+edge_id = "edge_network_to_device"
+edge_kind = "PORT"
+from_cka = "schema.network.define"
+to_cka = "schema.device.define"
+intent = "OpRequestSpec uses Device"
+
+[[intra_plane_edges]]
+edge_id = "edge_network_to_layout"
+edge_kind = "PORT"
+from_cka = "schema.network.define"
+to_cka = "schema.layout.define"
+intent = "OpRequestSpec uses LayoutDesc"
 
 [contract_syntax_profile]
 core_non_derogation = true

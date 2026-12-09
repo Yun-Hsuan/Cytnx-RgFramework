@@ -55,10 +55,19 @@ bond_id = "bind_memory_ssot"
 reason = "Layout"
 
 [[interfaces]]
-symbol = "memory_layout_compose::materialize"
-inputs = []
-outputs = ["Status"]
-intent = "memory_layout_compose"
+symbol = "memory::materialize"
+inputs = ["MemoryArenaPlan", "WorkspacePool", "ArenaLease_out"]
+outputs = ["ErrorCode"]
+intent = "Materialize ArenaLease bytes from plan."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "memory::materialize_zero"
+inputs = ["MemoryArenaPlan", "WorkspacePool", "ArenaLease_out"]
+outputs = ["ErrorCode"]
+intent = "Materialize then zero-fill ArenaLease."
 requires = []
 ensures = []
 invariant = []

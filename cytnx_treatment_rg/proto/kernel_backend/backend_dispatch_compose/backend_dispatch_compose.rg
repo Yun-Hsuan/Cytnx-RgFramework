@@ -43,10 +43,19 @@ bond_id = "bind_kernel_ssot"
 reason = "PlanHandle"
 
 [[interfaces]]
-symbol = "backend_dispatch_compose::dispatch"
-inputs = []
-outputs = ["Status"]
-intent = "backend_dispatch_compose"
+symbol = "kernel::dispatch_execute"
+inputs = ["OpRequestSpec", "ArenaLease"]
+outputs = ["ErrorCode"]
+intent = "Hot path dispatch: bind schedule then execute."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "kernel::dispatch_bind"
+inputs = ["OpRequestSpec", "KernelScheduleSpec_out"]
+outputs = ["ErrorCode"]
+intent = "Cold bind KernelScheduleSpec."
 requires = []
 ensures = []
 invariant = []

@@ -131,6 +131,42 @@ from_plane = "@P_kernel_backend"
 to_ssot_plane = "@P_ssot"
 intent = "kernel schedule and dtype types"
 
+[[ssot_bindings]]
+binding_id = "bind_conn_planner_memory_ssot"
+from_plane = "@P_conn_planner_memory"
+to_ssot_plane = "@P_ssot"
+intent = "DTO and ArenaLease types for planner-memory mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_modeling_planner_ssot"
+from_plane = "@P_conn_modeling_planner"
+to_ssot_plane = "@P_ssot"
+intent = "OpRequest and ColdPlanResult DTOs for modeling-planner mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_modeling_backend_ssot"
+from_plane = "@P_conn_modeling_backend"
+to_ssot_plane = "@P_ssot"
+intent = "OpRequest and ArenaLease DTOs for modeling-backend mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_planner_backend_ssot"
+from_plane = "@P_conn_planner_backend"
+to_ssot_plane = "@P_ssot"
+intent = "OpRequest and KernelScheduleSpec for planner-backend mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_memory_backend_ssot"
+from_plane = "@P_conn_memory_backend"
+to_ssot_plane = "@P_ssot"
+intent = "ArenaLease DTO for memory-backend mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_packaging_backend_ssot"
+from_plane = "@P_conn_packaging_backend"
+to_ssot_plane = "@P_ssot"
+intent = "Error and schema types for packaging-backend mediation"
+
 [[root_entry_hubs]]
 hub_id = "hub_root_pixi"
 root_path = "pixi.toml"
@@ -158,3 +194,10 @@ root_path = ".gitignore"
 hub_kind = "INERT_META"
 target_plane = "NONE"
 intent = "inert VCS ignore including project-local .pixi"
+
+[[root_entry_hubs]]
+hub_id = "hub_ci_pixi_matmul"
+root_path = ".github/workflows/pixi_matmul.yml"
+hub_kind = "DELEGATE_HUB"
+target_plane = "@P_packaging"
+intent = "thin CI trampoline: Pixi configure/build/gtest for Matmul wedge"

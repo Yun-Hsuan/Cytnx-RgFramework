@@ -64,13 +64,37 @@ reason = "OpRequest"
 target = "impl/ssot/schema_handle_define/schema_handle_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_planner_ssot"
-reason = "PlanHandle"
+reason = "PlanHandle ArenaLease keep_alive surface."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "ErrorCode."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "Dtype promote on cold path."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_layout_define/schema_layout_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "LayoutDesc zero-extent check."
+
+[[allowed_imports]]
+target = "<memory>"
+source_kind = "EXTERNAL"
+bond_id = "NONE"
+reason = "opaque keep_alive out-param."
 
 [[interfaces]]
-symbol = "planner_pipeline_compose::run"
-inputs = []
-outputs = ["Status"]
-intent = "planner_pipeline_compose"
+symbol = "planner::run_cold"
+inputs = ["OpRequestSpec", "ColdPlanResult_out", "keep_alive_out"]
+outputs = ["ErrorCode"]
+intent = "Cold plan plus endpoint materialize into POD ssot::ColdPlanResult; opaque keep_alive via out-param (not SSOT field)."
 requires = []
 ensures = []
 invariant = []

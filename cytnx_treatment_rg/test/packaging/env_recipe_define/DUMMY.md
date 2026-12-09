@@ -1,1 +1,1 @@
-DUMMY: packaging/env_recipe_define covered by contracts or array_matrix_multiply_test under Pixi.\n
+DUMMY: packaging/env_recipe_define is declarative/toolchain; covered by Pixi verify_env and array_matrix_multiply_test. No separate executable unit test.

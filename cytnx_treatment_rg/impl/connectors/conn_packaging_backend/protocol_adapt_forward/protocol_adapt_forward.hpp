@@ -1,7 +1,7 @@
 #pragma once
-#include "impl/packaging/vendor_probe_contract/vendor_probe_contract.hpp"
 namespace cytnx { namespace conn_packaging_backend {
-inline packaging::VendorLinkProps adapt_forward_vendor() {
-  return packaging::VendorLinkProps{"OpenBLAS"};
-}
+
+// Opaque vendor name; packaging Domain types stay in .cpp.
+const char* adapt_forward_vendor();
+
 }}  // namespace cytnx::conn_packaging_backend

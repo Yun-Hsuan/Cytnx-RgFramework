@@ -18,11 +18,41 @@ source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fwd_to_schema"
 reason = "Use connector schema PORT."
 
+[[allowed_imports]]
+target = "impl/planner/planner_pipeline_compose/planner_pipeline_compose.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_modeling_planner"
+reason = "Mediator reaches @P_planner run_cold inside .cpp only."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_network_define/schema_network_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_modeling_planner_ssot"
+reason = "OpRequestSpec DTO shapes."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_handle_define/schema_handle_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_modeling_planner_ssot"
+reason = "ssot::ColdPlanResult POD surface."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_modeling_planner_ssot"
+reason = "ErrorCode status channel."
+
+[[allowed_imports]]
+target = "<memory>"
+source_kind = "EXTERNAL"
+bond_id = "NONE"
+reason = "opaque keep_alive out-param (not an SSOT field)."
+
 [[interfaces]]
-symbol = "protocol_adapt_forward::apply"
-inputs = []
-outputs = ["Status"]
-intent = "forward adapt"
+symbol = "conn_modeling_planner::adapt_forward_cold"
+inputs = ["OpRequestSpec", "ColdPlanResult_out", "keep_alive_out"]
+outputs = ["ErrorCode"]
+intent = "Cold adapt to planner; fill POD ColdPlanResult plus opaque keep_alive out-param."
 requires = []
 ensures = []
 invariant = []
@@ -38,7 +68,7 @@ ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
 mutation = "LOCAL_EPHEMERAL"
 ambient_io = "NONE"
-banned_ast = ["SHARED_MUTABLE_GLOBAL", "CROSS_PLANE_DIRECT_IMPORT"]
+banned_ast = ["SHARED_MUTABLE_GLOBAL", "DOMAIN_BUSINESS_LOGIC"]
 
 [failure_mode]
 mode = "RETURN_STATUS"

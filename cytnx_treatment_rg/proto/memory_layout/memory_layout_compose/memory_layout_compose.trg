@@ -8,3 +8,29 @@ lang = "cpp"
 source_digest = "sha256:69bcd28ab89e6738038bf84eba6a5695b658d7ff8ca3ac58b1ab0fef8dedb778"
 
 [[edges]]
+edge_id = "e001"
+caller_symbol = "memory::materialize"
+caller_file = "impl/memory_layout/memory_layout_compose/memory_layout_compose.cpp"
+caller_line = 7
+callee_symbol = "host_allocate"
+callee_site = "memory_host_allocate"
+bond_id = "edge_compose_to_host"
+resolution = "explicit"
+mechanism = "direct_call"
+target_file = "impl/memory_layout/memory_host_allocate/memory_host_allocate.hpp"
+target_start_line = 1
+target_end_line = 20
+
+[[edges]]
+edge_id = "e002"
+caller_symbol = "memory::materialize_zero"
+caller_file = "impl/memory_layout/memory_layout_compose/memory_layout_compose.cpp"
+caller_line = 14
+callee_symbol = "memory::materialize"
+callee_site = "memory_layout_compose"
+bond_id = "LOCAL"
+resolution = "explicit"
+mechanism = "direct_call"
+target_file = "impl/memory_layout/memory_layout_compose/memory_layout_compose.cpp"
+target_start_line = 4
+target_end_line = 10

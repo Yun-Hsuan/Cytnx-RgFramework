@@ -5,6 +5,18 @@ rg_ref = "proto/connectors/conn_modeling_backend/protocol_adapt_forward/protocol
 site_id = "protocol_adapt_forward"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:ce92e1488ffb0ec7e21d54b5f00ef3bfd62fb0c93c8aeef15187bf41229cc1f8"
+source_digest = "sha256:d1320986dcb506e6053b8ba097ea13e9bebf6b73ec24384cf42e3ab3effdb324"
 
 [[edges]]
+edge_id = "e001"
+caller_symbol = "conn_modeling_backend::adapt_forward_hot"
+caller_file = "impl/connectors/conn_modeling_backend/protocol_adapt_forward/protocol_adapt_forward.cpp"
+caller_line = 8
+callee_symbol = "kernel::dispatch_execute"
+callee_site = "backend_dispatch_compose"
+bond_id = "conn_modeling_backend"
+resolution = "explicit"
+mechanism = "direct_call"
+target_file = "impl/kernel_backend/backend_dispatch_compose/backend_dispatch_compose.hpp"
+target_start_line = 6
+target_end_line = 7

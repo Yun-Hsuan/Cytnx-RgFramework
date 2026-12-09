@@ -18,27 +18,33 @@ source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fwd_to_schema"
 reason = "Use connector schema PORT."
 
+[[allowed_imports]]
+target = "impl/ssot/schema_handle_define/schema_handle_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_memory_backend_ssot"
+reason = "ArenaLease passthrough DTO."
+
 [[interfaces]]
-symbol = "protocol_adapt_forward::apply"
-inputs = []
-outputs = ["Status"]
-intent = "forward adapt"
+symbol = "conn_memory_backend::adapt_forward_lease"
+inputs = ["ArenaLease"]
+outputs = ["ArenaLease"]
+intent = "Slice-2 no-op lease handoff (SSOT-only header)."
 requires = []
 ensures = []
 invariant = []
 
 [algorithm]
 strategy = "PROTOCOL_ADAPT"
-time_complexity = "O(n)"
+time_complexity = "O(1)"
 space_complexity = "O(1)"
 
 [memory_and_effects]
-memory_policy = "BOUNDED_DYNAMIC"
+memory_policy = "NONE"
 ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
-mutation = "LOCAL_EPHEMERAL"
+mutation = "PURE"
 ambient_io = "NONE"
-banned_ast = ["SHARED_MUTABLE_GLOBAL", "CROSS_PLANE_DIRECT_IMPORT"]
+banned_ast = ["SHARED_MUTABLE_GLOBAL", "DOMAIN_BUSINESS_LOGIC"]
 
 [failure_mode]
 mode = "RETURN_STATUS"

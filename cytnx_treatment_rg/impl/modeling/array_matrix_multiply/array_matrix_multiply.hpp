@@ -8,8 +8,8 @@ namespace cytnx { namespace modeling {
 // Caller-supplied out buffer path (hot-friendly when out already leased).
 ssot::ErrorCode matmul(const ssot::OpRequestSpec& req);
 
-// Owned result: bytes live in @P_memory_layout ArenaLease; view is SSOT POD.
-// keep_alive type-erases WorkspacePool so modeling header stays plane-clean.
+// Owned result: bytes live behind ArenaLease; view is SSOT POD.
+// keep_alive is opaque connector workspace (no Domain memory types here).
 struct MatmulOwnedResult {
   ssot::ErrorCode code;
   ssot::DenseBufferView view;

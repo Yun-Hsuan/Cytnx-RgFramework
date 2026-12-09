@@ -18,27 +18,33 @@ source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fwd_to_schema"
 reason = "Use connector schema PORT."
 
+[[allowed_imports]]
+target = "impl/packaging/vendor_probe_contract/vendor_probe_contract.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_packaging_backend"
+reason = "Mediator reaches @P_packaging vendor probe inside .cpp only."
+
 [[interfaces]]
-symbol = "protocol_adapt_forward::apply"
+symbol = "conn_packaging_backend::adapt_forward_vendor"
 inputs = []
-outputs = ["Status"]
-intent = "forward adapt"
+outputs = ["const_char_ptr"]
+intent = "Return BLAS vendor name string without publishing packaging Domain AST."
 requires = []
 ensures = []
 invariant = []
 
 [algorithm]
 strategy = "PROTOCOL_ADAPT"
-time_complexity = "O(n)"
+time_complexity = "O(1)"
 space_complexity = "O(1)"
 
 [memory_and_effects]
-memory_policy = "BOUNDED_DYNAMIC"
+memory_policy = "NONE"
 ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
-mutation = "LOCAL_EPHEMERAL"
+mutation = "PURE"
 ambient_io = "NONE"
-banned_ast = ["SHARED_MUTABLE_GLOBAL", "CROSS_PLANE_DIRECT_IMPORT"]
+banned_ast = ["SHARED_MUTABLE_GLOBAL", "DOMAIN_BUSINESS_LOGIC"]
 
 [failure_mode]
 mode = "RETURN_STATUS"

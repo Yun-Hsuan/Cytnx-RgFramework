@@ -12,11 +12,47 @@ domain = "schema"
 aggregate = "network"
 action = "define"
 
+[[allowed_imports]]
+target = "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_network_to_dtype"
+reason = "OpRequestSpec dtype fields."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_device_define/schema_device_define.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_network_to_device"
+reason = "OpRequestSpec device field."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_layout_define/schema_layout_define.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_network_to_layout"
+reason = "OpRequestSpec layout fields."
+
 [[interfaces]]
 symbol = "cytnx::ssot::OpRequestSpec"
 inputs = []
 outputs = ["OpRequestSpec"]
 intent = "Cold OpRequestSpec DTO"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "cytnx::ssot::KernelScheduleSpec"
+inputs = []
+outputs = ["KernelScheduleSpec"]
+intent = "Kernel schedule DTO"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "cytnx::ssot::MemoryArenaPlan"
+inputs = []
+outputs = ["MemoryArenaPlan"]
+intent = "Memory arena plan DTO"
 requires = []
 ensures = []
 invariant = []

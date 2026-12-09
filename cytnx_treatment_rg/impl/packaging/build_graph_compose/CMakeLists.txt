@@ -29,23 +29,73 @@ target_include_directories(cytnx_kernel_backend PUBLIC "${CYTNX_ROOT}")
 target_link_libraries(cytnx_kernel_backend PUBLIC cytnx_ssot)
 cytnx_resolve_openblas(cytnx_kernel_backend)
 
+# Per-connector libs: PUBLIC SSOT; Domain PRIVATE. No fat multi-Domain INTERFACE.
+add_library(cytnx_conn_planner_memory
+  "${CYTNX_ROOT}/impl/connectors/conn_planner_memory/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_planner_memory PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_planner_memory
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_memory_layout
+)
+
 add_library(cytnx_planner
   "${CYTNX_ROOT}/impl/planner/planner_pipeline_compose/planner_pipeline_compose.cpp"
 )
 target_include_directories(cytnx_planner PUBLIC "${CYTNX_ROOT}")
-target_link_libraries(cytnx_planner PUBLIC cytnx_ssot)
-# Fail-closed: do not link cytnx_memory_layout or cytnx_kernel_backend into planner.
+target_link_libraries(cytnx_planner
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_conn_planner_memory
+)
 
-add_library(cytnx_connectors INTERFACE)
-target_include_directories(cytnx_connectors INTERFACE "${CYTNX_ROOT}")
-target_link_libraries(cytnx_connectors INTERFACE cytnx_planner cytnx_memory_layout cytnx_kernel_backend)
+add_library(cytnx_conn_modeling_planner
+  "${CYTNX_ROOT}/impl/connectors/conn_modeling_planner/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_modeling_planner PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_modeling_planner
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_planner
+)
+
+add_library(cytnx_conn_modeling_backend
+  "${CYTNX_ROOT}/impl/connectors/conn_modeling_backend/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_modeling_backend PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_modeling_backend
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_kernel_backend
+)
+
+add_library(cytnx_conn_planner_backend
+  "${CYTNX_ROOT}/impl/connectors/conn_planner_backend/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_planner_backend PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_planner_backend
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_kernel_backend
+)
+
+add_library(cytnx_conn_packaging_backend
+  "${CYTNX_ROOT}/impl/connectors/conn_packaging_backend/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_packaging_backend PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_packaging_backend PUBLIC cytnx_ssot)
+
+# Header-only SSOT passthrough; no memory+kernel aggregation.
+add_library(cytnx_conn_memory_backend INTERFACE)
+target_include_directories(cytnx_conn_memory_backend INTERFACE "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_memory_backend INTERFACE cytnx_ssot)
 
 add_library(cytnx_modeling
   "${CYTNX_ROOT}/impl/modeling/array_matrix_multiply/array_matrix_multiply.cpp"
 )
 target_include_directories(cytnx_modeling PUBLIC "${CYTNX_ROOT}")
-target_link_libraries(cytnx_modeling PUBLIC cytnx_ssot cytnx_connectors)
-# Fail-closed: modeling must not link planner/memory/kernel directly.
+target_link_libraries(cytnx_modeling
+  PUBLIC cytnx_ssot
+  PRIVATE
+    cytnx_conn_modeling_planner
+    cytnx_conn_modeling_backend
+)
 
 enable_testing()
 find_package(GTest REQUIRED)
@@ -55,6 +105,54 @@ add_executable(array_matrix_multiply_test
 target_include_directories(array_matrix_multiply_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(array_matrix_multiply_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
 add_test(NAME array_matrix_multiply_test COMMAND array_matrix_multiply_test)
+
+# O2a: modeling sources must not include Domain paths or non-endpoint connectors.
+file(GLOB_RECURSE CYTNX_MODELING_SOURCES
+  "${CYTNX_ROOT}/impl/modeling/*.*"
+)
+foreach(_src IN LISTS CYTNX_MODELING_SOURCES)
+  file(READ "${_src}" _src_txt)
+  if(_src_txt MATCHES "impl/memory_layout/")
+    message(FATAL_ERROR "O2 include gate: ${_src} must not include impl/memory_layout/")
+  endif()
+  if(_src_txt MATCHES "impl/planner/")
+    message(FATAL_ERROR "O2 include gate: ${_src} must not include impl/planner/")
+  endif()
+  if(_src_txt MATCHES "impl/kernel_backend/")
+    message(FATAL_ERROR "O2 include gate: ${_src} must not include impl/kernel_backend/")
+  endif()
+  if(_src_txt MATCHES "impl/connectors/conn_planner_memory/")
+    message(FATAL_ERROR
+      "O2 include gate: ${_src} must not include conn_planner_memory (non-endpoint)")
+  endif()
+  if(_src_txt MATCHES "impl/connectors/conn_memory_backend/")
+    message(FATAL_ERROR
+      "O2 include gate: ${_src} must not include conn_memory_backend (non-endpoint)")
+  endif()
+endforeach()
+
+# O2b: connector public headers must not include Domain plane paths.
+file(GLOB_RECURSE CYTNX_CONN_HEADERS
+  "${CYTNX_ROOT}/impl/connectors/*/protocol_adapt_forward/protocol_adapt_forward.hpp"
+)
+foreach(_src IN LISTS CYTNX_CONN_HEADERS)
+  file(READ "${_src}" _src_txt)
+  if(_src_txt MATCHES "impl/planner/")
+    message(FATAL_ERROR "O2 connector hpp gate: ${_src} must not include impl/planner/")
+  endif()
+  if(_src_txt MATCHES "impl/memory_layout/")
+    message(FATAL_ERROR "O2 connector hpp gate: ${_src} must not include impl/memory_layout/")
+  endif()
+  if(_src_txt MATCHES "impl/kernel_backend/")
+    message(FATAL_ERROR "O2 connector hpp gate: ${_src} must not include impl/kernel_backend/")
+  endif()
+  if(_src_txt MATCHES "impl/packaging/")
+    message(FATAL_ERROR "O2 connector hpp gate: ${_src} must not include impl/packaging/")
+  endif()
+  if(_src_txt MATCHES "impl/modeling/")
+    message(FATAL_ERROR "O2 connector hpp gate: ${_src} must not include impl/modeling/")
+  endif()
+endforeach()
 
 message(STATUS "cytnx packaging gate version ${CYTNX_VERSION_STRING}")
 message(STATUS "OpenBLAS via Pixi pkg-config; host /usr toolchain is not SSOT")

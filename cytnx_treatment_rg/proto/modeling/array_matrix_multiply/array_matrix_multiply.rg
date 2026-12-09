@@ -43,18 +43,6 @@ bond_id = "conn_modeling_backend"
 reason = "Hot path via connector."
 
 [[allowed_imports]]
-target = "impl/connectors/conn_planner_memory/protocol_adapt_forward/protocol_adapt_forward.hpp"
-source_kind = "CROSS_PLANE_CONNECTOR"
-bond_id = "conn_planner_memory"
-reason = "Cold ArenaLease materialize via connector."
-
-[[allowed_imports]]
-target = "impl/connectors/conn_memory_backend/protocol_adapt_forward/protocol_adapt_forward.hpp"
-source_kind = "CROSS_PLANE_CONNECTOR"
-bond_id = "conn_memory_backend"
-reason = "Cold-once lease handoff via connector."
-
-[[allowed_imports]]
 target = "impl/ssot/schema_network_define/schema_network_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_modeling_ssot"
@@ -64,7 +52,7 @@ reason = "OpRequestSpec."
 target = "impl/ssot/schema_handle_define/schema_handle_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_modeling_ssot"
-reason = "BufferHandle DenseBufferView ArenaLease."
+reason = "BufferHandle DenseBufferView ArenaLease ColdPlanResult."
 
 [[allowed_imports]]
 target = "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"

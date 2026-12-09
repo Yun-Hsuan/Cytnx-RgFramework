@@ -18,11 +18,29 @@ source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fwd_to_schema"
 reason = "Use connector schema PORT."
 
+[[allowed_imports]]
+target = "impl/kernel_backend/backend_dispatch_compose/backend_dispatch_compose.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_planner_backend"
+reason = "Mediator reaches @P_kernel_backend dispatch_bind inside .cpp only."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_network_define/schema_network_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_planner_backend_ssot"
+reason = "OpRequestSpec KernelScheduleSpec."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_planner_backend_ssot"
+reason = "ErrorCode."
+
 [[interfaces]]
-symbol = "protocol_adapt_forward::apply"
-inputs = []
-outputs = ["Status"]
-intent = "forward adapt"
+symbol = "conn_planner_backend::adapt_forward_bind"
+inputs = ["OpRequestSpec", "KernelScheduleSpec_out"]
+outputs = ["ErrorCode"]
+intent = "Cold bind adapt to kernel schedule."
 requires = []
 ensures = []
 invariant = []
@@ -38,7 +56,7 @@ ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
 mutation = "LOCAL_EPHEMERAL"
 ambient_io = "NONE"
-banned_ast = ["SHARED_MUTABLE_GLOBAL", "CROSS_PLANE_DIRECT_IMPORT"]
+banned_ast = ["SHARED_MUTABLE_GLOBAL", "DOMAIN_BUSINESS_LOGIC"]
 
 [failure_mode]
 mode = "RETURN_STATUS"

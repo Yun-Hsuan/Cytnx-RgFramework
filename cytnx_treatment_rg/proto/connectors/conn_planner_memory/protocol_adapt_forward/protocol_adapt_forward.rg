@@ -18,11 +18,80 @@ source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fwd_to_schema"
 reason = "Use connector schema PORT."
 
+[[allowed_imports]]
+target = "impl/memory_layout/arena_workspace_pool/arena_workspace_pool.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_planner_memory"
+reason = "Mediator reaches @P_memory_layout WorkspacePool inside .cpp only."
+
+[[allowed_imports]]
+target = "impl/memory_layout/memory_layout_compose/memory_layout_compose.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_planner_memory"
+reason = "Mediator calls memory materialize/materialize_zero inside .cpp only."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_network_define/schema_network_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_planner_memory_ssot"
+reason = "MemoryArenaPlan and OpRequest DTO shapes."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_handle_define/schema_handle_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_planner_memory_ssot"
+reason = "ArenaLease opaque handle type."
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_conn_planner_memory_ssot"
+reason = "ErrorCode status channel."
+
+[[allowed_imports]]
+target = "<memory>"
+source_kind = "EXTERNAL"
+bond_id = "NONE"
+reason = "shared_ptr keep_alive opaque surface."
+
+[[allowed_imports]]
+target = "<cstdint>"
+source_kind = "EXTERNAL"
+bond_id = "NONE"
+reason = "nbytes sizes for scratch acquire."
+
 [[interfaces]]
-symbol = "protocol_adapt_forward::apply"
+symbol = "conn_planner_memory::create_workspace"
 inputs = []
-outputs = ["Status"]
-intent = "forward adapt"
+outputs = ["shared_ptr_void"]
+intent = "Allocate memory-plane WorkspacePool behind opaque keep_alive."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "conn_planner_memory::adapt_forward_materialize"
+inputs = ["MemoryArenaPlan", "keep_alive", "ArenaLease_out"]
+outputs = ["ErrorCode"]
+intent = "Materialize ArenaLease bytes via keep_alive workspace."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "conn_planner_memory::adapt_forward_materialize_zero"
+inputs = ["MemoryArenaPlan", "keep_alive", "ArenaLease_out"]
+outputs = ["ErrorCode"]
+intent = "Materialize zero-extent ArenaLease via keep_alive workspace."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "conn_planner_memory::acquire_scratch"
+inputs = ["keep_alive", "nbytes"]
+outputs = ["void_ptr"]
+intent = "Scratch bytes from keep_alive workspace for promote temps."
 requires = []
 ensures = []
 invariant = []
@@ -38,7 +107,7 @@ ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
 mutation = "LOCAL_EPHEMERAL"
 ambient_io = "NONE"
-banned_ast = ["SHARED_MUTABLE_GLOBAL", "CROSS_PLANE_DIRECT_IMPORT"]
+banned_ast = ["SHARED_MUTABLE_GLOBAL", "DOMAIN_BUSINESS_LOGIC"]
 
 [failure_mode]
 mode = "RETURN_STATUS"
