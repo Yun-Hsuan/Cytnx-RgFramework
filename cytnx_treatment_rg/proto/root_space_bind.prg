@@ -53,6 +53,13 @@ prg_path = "proto/kernel_backend/kernel_backend_dispatch.prg"
 default_lang = "cpp"
 intent = "BLAS and native Matmul executors"
 
+[[planes]]
+plane_id = "@P_presentation"
+cka = "presentation.surface.admit"
+prg_path = "proto/presentation/presentation_surface_admit.prg"
+default_lang = "cpp"
+intent = "public UniTensor facade over RankNLayout"
+
 [[cross_plane_connectors]]
 connector_id = "conn_packaging_backend"
 from_plane = "@P_packaging"
@@ -100,6 +107,14 @@ to_plane = "@P_kernel_backend"
 prg_path = "proto/connectors/conn_modeling_backend/conn_modeling_backend.prg"
 default_lang = "cpp"
 intent = "hot execute PlanHandle Matmul"
+
+[[cross_plane_connectors]]
+connector_id = "conn_presentation_modeling"
+from_plane = "@P_presentation"
+to_plane = "@P_modeling"
+prg_path = "proto/connectors/conn_presentation_modeling/conn_presentation_modeling.prg"
+default_lang = "cpp"
+intent = "1-to-1 protocol mediation from presentation to modeling"
 
 [[ssot_bindings]]
 binding_id = "bind_packaging_ssot"
@@ -172,6 +187,18 @@ binding_id = "bind_conn_packaging_backend_ssot"
 from_plane = "@P_conn_packaging_backend"
 to_ssot_plane = "@P_ssot"
 intent = "Error and schema types for packaging-backend mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_presentation_ssot"
+from_plane = "@P_presentation"
+to_ssot_plane = "@P_ssot"
+intent = "RankNLayout TensorMeta dtype device handle types"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_presentation_modeling_ssot"
+from_plane = "@P_conn_presentation_modeling"
+to_ssot_plane = "@P_ssot"
+intent = "DTO types for presentation-modeling mediation"
 
 [[root_entry_hubs]]
 hub_id = "hub_root_pixi"
