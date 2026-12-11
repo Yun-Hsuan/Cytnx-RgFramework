@@ -4,18 +4,6 @@
 #include "impl/ssot/schema_device_define/schema_device_define.hpp"
 #include "impl/ssot/schema_layout_define/schema_layout_define.hpp"
 namespace cytnx { namespace ssot {
-struct OpRequestSpec {
-  Dtype dtype_a;
-  Dtype dtype_b;
-  Dtype dtype_out;
-  LayoutDesc layout_a;
-  LayoutDesc layout_b;
-  LayoutDesc layout_out;
-  Device device;
-  const void* a;
-  const void* b;
-  void* out;
-};
 
 // Vendor subplane selection for @P_kernel_backend control dispatch.
 // Reserved Mkl/Cublas values exist for schedule stability; no code paths yet.
@@ -36,7 +24,27 @@ enum class OpKind : std::uint8_t {
   Svd = 6,
   Eigh = 7,
   Eig = 8,
-  Lstsq = 9
+  Lstsq = 9,
+  Permute = 10,
+  Contract = 11
+};
+
+struct OpRequestSpec {
+  Dtype dtype_a;
+  Dtype dtype_b;
+  Dtype dtype_out;
+  RankNLayout layout_a;
+  RankNLayout layout_b;
+  RankNLayout layout_out;
+  Device device;
+  const void* a;
+  const void* b;
+  void* out;
+  // 0 => derive arena bytes from layout_out (legacy Matmul-shaped cold).
+  std::uint64_t nbytes_out;
+  // When true, cold copies op_kind_seed into schedule (no silent Matmul seed).
+  bool has_op_kind_seed;
+  OpKind op_kind_seed;
 };
 
 // Hot-path multi-buffer descriptor for LAPACK decompositions (nullable pointers).
@@ -48,21 +56,21 @@ struct DecompBufferSpec {
   void* r;
   void* w;
   void* x;
-  LayoutDesc layout_u;
-  LayoutDesc layout_s;
-  LayoutDesc layout_vt;
-  LayoutDesc layout_q;
-  LayoutDesc layout_r;
-  LayoutDesc layout_w;
-  LayoutDesc layout_x;
+  RankNLayout layout_u;
+  RankNLayout layout_s;
+  RankNLayout layout_vt;
+  RankNLayout layout_q;
+  RankNLayout layout_r;
+  RankNLayout layout_w;
+  RankNLayout layout_x;
 };
 
 struct KernelScheduleSpec {
   bool use_blas;
   Dtype exec_dtype;
-  LayoutDesc layout_a;
-  LayoutDesc layout_b;
-  LayoutDesc layout_out;
+  RankNLayout layout_a;
+  RankNLayout layout_b;
+  RankNLayout layout_out;
   VendorKind vendor_kind;
   OpKind op_kind;
   double alpha;  // real Gemm scale; Matmul uses 1.0
@@ -73,7 +81,7 @@ struct KernelScheduleSpec {
 };
 
 struct MemoryArenaPlan {
-  LayoutDesc out_layout;
+  RankNLayout out_layout;
   Dtype out_dtype;
   std::uint64_t nbytes;
 };

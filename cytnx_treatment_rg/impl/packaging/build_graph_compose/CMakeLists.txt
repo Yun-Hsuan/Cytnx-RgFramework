@@ -32,6 +32,8 @@ add_library(cytnx_kernel_backend
   "${CYTNX_ROOT}/impl/kernel_backend/vendor_host_native/kernel_host_native/kernel_host_native.cpp"
   "${CYTNX_ROOT}/impl/kernel_backend/plan_schedule_bind/plan_schedule_bind.cpp"
   "${CYTNX_ROOT}/impl/kernel_backend/op_fastpath_execute/op_fastpath_execute.cpp"
+  "${CYTNX_ROOT}/impl/kernel_backend/op_fastpath_execute/_topo_handlers/fastpath_op_handlers.cpp"
+  "${CYTNX_ROOT}/impl/kernel_backend/op_fastpath_execute/_topo_handlers/fastpath_table_registry.cpp"
   "${CYTNX_ROOT}/impl/kernel_backend/backend_dispatch_compose/backend_dispatch_compose.cpp"
 )
 target_include_directories(cytnx_kernel_backend PUBLIC "${CYTNX_ROOT}")
@@ -106,6 +108,19 @@ add_library(cytnx_modeling
   "${CYTNX_ROOT}/impl/modeling/array_eigh_operate/array_eigh_operate.cpp"
   "${CYTNX_ROOT}/impl/modeling/array_eig_operate/array_eig_operate.cpp"
   "${CYTNX_ROOT}/impl/modeling/array_lstsq_operate/array_lstsq_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/unitensor_dense_operate/unitensor_dense_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/unitensor_pair_contract/unitensor_pair_contract.cpp"
+  "${CYTNX_ROOT}/impl/modeling/unitensor_block_operate/unitensor_block_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/unitensor_fermion_operate/unitensor_fermion_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/unitensor_block_decompose/unitensor_block_decompose.cpp"
+  "${CYTNX_ROOT}/impl/modeling/linop_matvec_apply/linop_matvec_apply.cpp"
+  "${CYTNX_ROOT}/impl/modeling/unitensor_krylov_solve/unitensor_krylov_solve.cpp"
+  "${CYTNX_ROOT}/impl/modeling/array_fill_operate/array_fill_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/array_kron_operate/array_kron_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/array_exph_operate/array_exph_operate.cpp"
+  "${CYTNX_ROOT}/impl/modeling/array_algo_arrange/array_algo_arrange.cpp"
+  "${CYTNX_ROOT}/impl/modeling/array_stat_histogram/array_stat_histogram.cpp"
+  "${CYTNX_ROOT}/impl/modeling/network_ncon_execute/network_ncon_execute.cpp"
 )
 target_include_directories(cytnx_modeling PUBLIC "${CYTNX_ROOT}")
 target_link_libraries(cytnx_modeling
@@ -152,12 +167,33 @@ target_include_directories(array_sv_truncate_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(array_sv_truncate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
 add_test(NAME array_sv_truncate_test COMMAND array_sv_truncate_test)
 
+add_executable(array_diag_operate_test
+  "${CYTNX_ROOT}/test/modeling/array_diag_operate/array_diag_operate_test.cpp"
+)
+target_include_directories(array_diag_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(array_diag_operate_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME array_diag_operate_test COMMAND array_diag_operate_test)
+
 add_executable(kernel_dense_lapack_test
   "${CYTNX_ROOT}/test/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack_test.cpp"
 )
 target_include_directories(kernel_dense_lapack_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(kernel_dense_lapack_test PRIVATE cytnx_kernel_backend GTest::gtest GTest::gtest_main)
 add_test(NAME kernel_dense_lapack_test COMMAND kernel_dense_lapack_test)
+
+add_executable(kernel_host_native_permute_test
+  "${CYTNX_ROOT}/test/kernel_backend/vendor_host_native/kernel_host_native/kernel_host_native_permute_test.cpp"
+)
+target_include_directories(kernel_host_native_permute_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(kernel_host_native_permute_test PRIVATE cytnx_kernel_backend GTest::gtest GTest::gtest_main)
+add_test(NAME kernel_host_native_permute_test COMMAND kernel_host_native_permute_test)
+
+add_executable(op_fastpath_table_test
+  "${CYTNX_ROOT}/test/kernel_backend/op_fastpath_execute/_topo_handlers/op_fastpath_table_test.cpp"
+)
+target_include_directories(op_fastpath_table_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(op_fastpath_table_test PRIVATE cytnx_kernel_backend GTest::gtest GTest::gtest_main)
+add_test(NAME op_fastpath_table_test COMMAND op_fastpath_table_test)
 
 add_executable(array_invm_operate_test
   "${CYTNX_ROOT}/test/modeling/array_invm_operate/array_invm_operate_test.cpp"
@@ -207,6 +243,156 @@ add_executable(array_qr_operate_test
 target_include_directories(array_qr_operate_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(array_qr_operate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
 add_test(NAME array_qr_operate_test COMMAND array_qr_operate_test)
+
+add_executable(unitensor_identity_state_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_identity_state/unitensor_identity_state_test.cpp"
+)
+target_include_directories(unitensor_identity_state_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_identity_state_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_identity_state_test COMMAND unitensor_identity_state_test)
+
+add_executable(unitensor_dense_operate_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_dense_operate/unitensor_dense_operate_test.cpp"
+)
+target_include_directories(unitensor_dense_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_dense_operate_test PRIVATE cytnx_modeling cytnx_kernel_backend GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_dense_operate_test COMMAND unitensor_dense_operate_test)
+
+add_executable(unitensor_pair_contract_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_pair_contract/unitensor_pair_contract_test.cpp"
+)
+target_include_directories(unitensor_pair_contract_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_pair_contract_test PRIVATE cytnx_modeling cytnx_kernel_backend GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_pair_contract_test COMMAND unitensor_pair_contract_test)
+
+add_executable(unitensor_block_operate_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_block_operate/unitensor_block_operate_test.cpp"
+)
+target_include_directories(unitensor_block_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_block_operate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_block_operate_test COMMAND unitensor_block_operate_test)
+
+add_executable(unitensor_fermion_operate_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_fermion_operate/unitensor_fermion_operate_test.cpp"
+)
+target_include_directories(unitensor_fermion_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_fermion_operate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_fermion_operate_test COMMAND unitensor_fermion_operate_test)
+
+add_executable(unitensor_block_decompose_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_block_decompose/unitensor_block_decompose_test.cpp"
+)
+target_include_directories(unitensor_block_decompose_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_block_decompose_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_block_decompose_test COMMAND unitensor_block_decompose_test)
+
+add_executable(linop_matvec_apply_test
+  "${CYTNX_ROOT}/test/modeling/linop_matvec_apply/linop_matvec_apply_test.cpp"
+)
+target_include_directories(linop_matvec_apply_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(linop_matvec_apply_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME linop_matvec_apply_test COMMAND linop_matvec_apply_test)
+
+add_executable(array_fill_operate_test
+  "${CYTNX_ROOT}/test/modeling/array_fill_operate/array_fill_operate_test.cpp"
+)
+target_include_directories(array_fill_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(array_fill_operate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME array_fill_operate_test COMMAND array_fill_operate_test)
+
+add_executable(array_algo_arrange_test
+  "${CYTNX_ROOT}/test/modeling/array_algo_arrange/array_algo_arrange_test.cpp"
+)
+target_include_directories(array_algo_arrange_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(array_algo_arrange_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME array_algo_arrange_test COMMAND array_algo_arrange_test)
+
+add_executable(array_stat_histogram_test
+  "${CYTNX_ROOT}/test/modeling/array_stat_histogram/array_stat_histogram_test.cpp"
+)
+target_include_directories(array_stat_histogram_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(array_stat_histogram_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME array_stat_histogram_test COMMAND array_stat_histogram_test)
+
+add_executable(network_ncon_execute_test
+  "${CYTNX_ROOT}/test/modeling/network_ncon_execute/network_ncon_execute_test.cpp"
+)
+target_include_directories(network_ncon_execute_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(network_ncon_execute_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME network_ncon_execute_test COMMAND network_ncon_execute_test)
+
+add_executable(array_kron_operate_test
+  "${CYTNX_ROOT}/test/modeling/array_kron_operate/array_kron_operate_test.cpp"
+)
+target_include_directories(array_kron_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(array_kron_operate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME array_kron_operate_test COMMAND array_kron_operate_test)
+
+add_executable(array_exph_operate_test
+  "${CYTNX_ROOT}/test/modeling/array_exph_operate/array_exph_operate_test.cpp"
+)
+target_include_directories(array_exph_operate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(array_exph_operate_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME array_exph_operate_test COMMAND array_exph_operate_test)
+
+add_executable(unitensor_krylov_solve_test
+  "${CYTNX_ROOT}/test/modeling/unitensor_krylov_solve/unitensor_krylov_solve_test.cpp"
+)
+target_include_directories(unitensor_krylov_solve_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_krylov_solve_test PRIVATE cytnx_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_krylov_solve_test COMMAND unitensor_krylov_solve_test)
+
+add_executable(bond_space_validate_test
+  "${CYTNX_ROOT}/test/modeling/bond_space_validate/bond_space_validate_test.cpp"
+)
+target_include_directories(bond_space_validate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(bond_space_validate_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME bond_space_validate_test COMMAND bond_space_validate_test)
+
+add_executable(symmetry_rule_validate_test
+  "${CYTNX_ROOT}/test/modeling/symmetry_rule_validate/symmetry_rule_validate_test.cpp"
+)
+target_include_directories(symmetry_rule_validate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(symmetry_rule_validate_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME symmetry_rule_validate_test COMMAND symmetry_rule_validate_test)
+
+add_executable(physics_operator_build_test
+  "${CYTNX_ROOT}/test/modeling/physics_operator_build/physics_operator_build_test.cpp"
+)
+target_include_directories(physics_operator_build_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(physics_operator_build_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME physics_operator_build_test COMMAND physics_operator_build_test)
+
+add_executable(layout_backend_negotiate_test
+  "${CYTNX_ROOT}/test/planner/layout_backend_negotiate/layout_backend_negotiate_test.cpp"
+)
+target_include_directories(layout_backend_negotiate_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(layout_backend_negotiate_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME layout_backend_negotiate_test COMMAND layout_backend_negotiate_test)
+
+add_executable(arena_reuse_harness_test
+  "${CYTNX_ROOT}/test/e2e/arena_reuse_harness_test.cpp"
+)
+target_include_directories(arena_reuse_harness_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(arena_reuse_harness_test PRIVATE
+  cytnx_conn_modeling_planner
+  cytnx_conn_modeling_backend
+  GTest::gtest
+  GTest::gtest_main
+)
+add_test(NAME arena_reuse_harness_test COMMAND arena_reuse_harness_test)
+
+add_executable(unitensor_integration_gates_test
+  "${CYTNX_ROOT}/test/e2e/unitensor_integration_gates_test.cpp"
+)
+target_include_directories(unitensor_integration_gates_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_integration_gates_test PRIVATE
+  cytnx_modeling
+  cytnx_kernel_backend
+  GTest::gtest
+  GTest::gtest_main
+)
+add_test(NAME unitensor_integration_gates_test COMMAND unitensor_integration_gates_test)
 
 # O2a: modeling sources must not include Domain paths or non-endpoint connectors.
 file(GLOB_RECURSE CYTNX_MODELING_SOURCES

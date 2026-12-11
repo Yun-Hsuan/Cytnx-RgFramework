@@ -27,6 +27,15 @@ requires = []
 ensures = []
 invariant = []
 
+[[interfaces]]
+symbol = "array_sv_truncate::sv_keep_chi"
+inputs = ["double*", "size_t", "uint64"]
+outputs = ["ErrorCode"]
+intent = "Band1 keep leading chi singular values; zero tail"
+requires = []
+ensures = []
+invariant = []
+
 [algorithm]
 strategy = "EAGER_ONE_OP"
 time_complexity = "O(n)"

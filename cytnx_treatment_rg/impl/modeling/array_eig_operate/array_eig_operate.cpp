@@ -14,11 +14,11 @@ EigOwnedResult eig_owned(const ssot::OpRequestSpec& req_in, bool compute_v) {
   EigOwnedResult out{};
   out.code = ssot::ErrorCode::Invalid;
   ssot::OpRequestSpec req = req_in;
-  if (!req.a || req.layout_a.rows == 0 || req.layout_a.rows != req.layout_a.cols) {
+  if (!req.a || req.layout_a.dims[0] == 0 || req.layout_a.dims[0] != req.layout_a.dims[1]) {
     out.code = ssot::ErrorCode::Extent;
     return out;
   }
-  const std::size_t n = req.layout_a.rows;
+  const std::size_t n = req.layout_a.dims[0];
   auto hold = std::make_shared<Hold>();
   ssot::Dtype exec = req.dtype_a;
   if (req.dtype_a == ssot::Dtype::Float32) {
@@ -43,6 +43,8 @@ EigOwnedResult eig_owned(const ssot::OpRequestSpec& req_in, bool compute_v) {
   req.layout_b = req.layout_a; req.b = req.a; req.layout_out = req.layout_a;
   ssot::ColdPlanResult cold{};
   std::shared_ptr<void> cold_keep;
+  req.has_op_kind_seed = true;
+  req.op_kind_seed = ssot::OpKind::Eig;
   out.code = conn_modeling_planner::adapt_forward_cold(req, &cold, &cold_keep);
   if (out.code != ssot::ErrorCode::Ok) return out;
   hold->cold = cold_keep;
@@ -50,16 +52,15 @@ EigOwnedResult eig_owned(const ssot::OpRequestSpec& req_in, bool compute_v) {
   hold->buf.resize(n * ec + (compute_v ? n * n * ec : 0));
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Eig;
-  cold.schedule.vendor_kind = ssot::VendorKind::OpenBlas;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = exec;
   cold.schedule.compute_uv = compute_v;
   cold.schedule.decomp.w = hold->buf.data();
   cold.schedule.decomp.u = compute_v ? hold->buf.data() + n * ec : nullptr;
-  out.w = ssot::DenseBufferView{exec, ssot::LayoutDesc{1, n, true},
+  out.w = ssot::DenseBufferView{exec, ssot::contiguous_rank2(1, n),
     ssot::BufferHandle{0, cold.schedule.decomp.w, n * ec}};
   if (compute_v) {
-    out.v = ssot::DenseBufferView{exec, ssot::LayoutDesc{n, n, true},
+    out.v = ssot::DenseBufferView{exec, ssot::contiguous_rank2(n, n),
       ssot::BufferHandle{0, cold.schedule.decomp.u, n * n * ec}};
   }
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);

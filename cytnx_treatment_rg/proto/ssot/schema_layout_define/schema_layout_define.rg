@@ -12,11 +12,41 @@ domain = "schema"
 aggregate = "layout"
 action = "define"
 
+[[allowed_imports]]
+target = "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_layout_to_dtype"
+reason = "dtype width"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_layout_to_error"
+reason = "status"
+
 [[interfaces]]
-symbol = "cytnx::ssot::LayoutDesc"
+symbol = "cytnx::ssot::k_rank_n_cap"
 inputs = []
-outputs = ["LayoutDesc"]
-intent = "Dense layout descriptor"
+outputs = ["uint64"]
+intent = "Single rank cap constexpr. Value 32."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "cytnx::ssot::contiguous_rank2"
+inputs = ["uint64", "uint64"]
+outputs = ["RankNLayout"]
+intent = "Identity contiguous rank-2 view"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "cytnx::ssot::RankNLayout"
+inputs = []
+outputs = ["RankNLayout"]
+intent = "Sole geometry POD: rank dims mapper invmapper contiguous row_major"
 requires = []
 ensures = []
 invariant = []
@@ -32,7 +62,7 @@ ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
 mutation = "PURE"
 ambient_io = "NONE"
-banned_ast = ["SHARED_MUTABLE_GLOBAL", "STATIC_MUTABLE_STORAGE", "BEHAVIORAL_FUNCTION_BODY", "SINGLETON_REGISTRY", "AMBIENT_IO_CALL"]
+banned_ast = ["SHARED_MUTABLE_GLOBAL", "STATIC_MUTABLE_STORAGE", "SINGLETON_REGISTRY", "AMBIENT_IO_CALL"]
 
 [failure_mode]
 mode = "NOEXCEPT_TOTAL"

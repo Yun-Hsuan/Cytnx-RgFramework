@@ -31,6 +31,48 @@ bond_id = "edge_compose_to_det"
 reason = "Compose to det core."
 
 [[allowed_imports]]
+target = "impl/modeling/array_invm_operate/array_invm_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_invm"
+reason = "Compose to invm core."
+
+[[allowed_imports]]
+target = "impl/modeling/array_qr_operate/array_qr_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_qr"
+reason = "Compose to qr core."
+
+[[allowed_imports]]
+target = "impl/modeling/array_gesvd_operate/array_gesvd_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_gesvd"
+reason = "Compose to gesvd core."
+
+[[allowed_imports]]
+target = "impl/modeling/array_svd_operate/array_svd_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_svd"
+reason = "Compose to svd core."
+
+[[allowed_imports]]
+target = "impl/modeling/array_eigh_operate/array_eigh_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_eigh"
+reason = "Compose to eigh core."
+
+[[allowed_imports]]
+target = "impl/modeling/array_eig_operate/array_eig_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_eig"
+reason = "Compose to eig core."
+
+[[allowed_imports]]
+target = "impl/modeling/array_lstsq_operate/array_lstsq_operate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_compose_to_lstsq"
+reason = "Compose to lstsq core."
+
+[[allowed_imports]]
 target = "impl/modeling/array_pair_compose/array_pair_compose.hpp"
 source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_compose_to_pair"
@@ -65,6 +107,69 @@ symbol = "modeling_graph_compose::wire_det"
 inputs = []
 outputs = ["Status"]
 intent = "Wire modeling Det graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_invm"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling InvM graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_qr"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling QR graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_gesvd"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling Gesvd graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_svd"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling Svd graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_eigh"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling Eigh graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_eig"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling Eig graph."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "modeling_graph_compose::wire_lstsq"
+inputs = []
+outputs = ["Status"]
+intent = "Wire modeling Lstsq graph."
 requires = []
 ensures = []
 invariant = []

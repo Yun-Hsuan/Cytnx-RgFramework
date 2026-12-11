@@ -6,7 +6,7 @@ namespace cytnx { namespace kernel {
 // Square det via LAPACKE getrf (OpenBLAS vendor subplane only).
 ssot::ErrorCode det_f64(const double* a, std::size_t n, double* out_det);
 
-// Square InvM: copies a -> out then getrf+getri in place (ROW_MAJOR).
+// Square InvM: copies a -> out then getrf+getri in place (COL_MAJOR view).
 ssot::ErrorCode invm_f64(const double* a, std::size_t n, double* out);
 ssot::ErrorCode invm_f32(const float* a, std::size_t n, float* out);
 ssot::ErrorCode invm_c64(const std::complex<float>* a, std::size_t n,
@@ -14,8 +14,9 @@ ssot::ErrorCode invm_c64(const std::complex<float>* a, std::size_t n,
 ssot::ErrorCode invm_c128(const std::complex<double>* a, std::size_t n,
                           std::complex<double>* out);
 
-// QR via gelqf + *orglq / *unglq (baseline row-major-as-transpose path simplified
-// to ROW_MAJOR gelqf producing Q thin/full and R).
+// QR via gelqf + *orglq / *unglq under LAPACK_COL_MAJOR, args (N, M), ldA = N.
+// The row-major buffer is the column-major view of A^T. gelqf tau on that view
+// is the conjugate of geqrf tau for complex dtypes and is passed through.
 ssot::ErrorCode qr_f64(const double* a, std::size_t m, std::size_t n, double* q,
                        double* r);
 ssot::ErrorCode qr_f32(const float* a, std::size_t m, std::size_t n, float* q,
@@ -83,4 +84,11 @@ ssot::ErrorCode lstsq_c128(const std::complex<double>* a, std::size_t m,
                            std::size_t n, const std::complex<double>* b,
                            std::size_t nrhs, std::complex<double>* x, double* s,
                            std::size_t* rank);
+
+// Symmetric tridiagonal eigenproblem. LAPACKE_dstev, LAPACK_COL_MAJOR.
+// sub length is k-1, or one 0 when k == 1. ldz is k when want_vec, else 1.
+// Eigenvalues come back ascending in diag. The ground vector is the first k
+// entries of z.
+ssot::ErrorCode stev_f64(double* diag, double* sub, std::size_t k, double* z,
+                         bool want_vec);
 }}  // namespace cytnx::kernel

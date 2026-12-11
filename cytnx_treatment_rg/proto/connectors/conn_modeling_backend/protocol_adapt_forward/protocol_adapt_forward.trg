@@ -5,7 +5,7 @@ rg_ref = "proto/connectors/conn_modeling_backend/protocol_adapt_forward/protocol
 site_id = "protocol_adapt_forward"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:ce45dcb2029824f2078aec4c4caff6d39bf390fa7445ac8acf94bf0ea404da11"
+source_digest = "sha256:200d529ae436d088ef7b0cebc8e543f4d5c591f92a56ea50546a0da69d98ad72"
 
 [[edges]]
 edge_id = "e001"
@@ -18,5 +18,5 @@ bond_id = "conn_modeling_backend"
 resolution = "explicit"
 mechanism = "direct_call"
 target_file = "impl/kernel_backend/backend_dispatch_compose/backend_dispatch_compose.hpp"
-target_start_line = 6
-target_end_line = 7
+target_start_line = 8
+target_end_line = 8

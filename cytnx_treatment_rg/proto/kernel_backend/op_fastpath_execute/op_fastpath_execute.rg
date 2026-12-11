@@ -13,46 +13,40 @@ aggregate = "fastpath"
 action = "execute"
 
 [[allowed_imports]]
-target = "impl/kernel_backend/kernel_family_contract/kernel_family_contract.hpp"
-source_kind = "SAME_PLANE_PORT"
-bond_id = "edge_fast_to_family"
-reason = "VendorKind to KernelFamily map"
+target = "impl/kernel_backend/op_fastpath_execute/_topo_handlers/fastpath_handler_api.hpp"
+source_kind = "LOCAL_SITE"
+bond_id = "NONE"
+reason = "OpKind dispatch table API"
 
 [[allowed_imports]]
-target = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
-source_kind = "SAME_PLANE_PORT"
-bond_id = "edge_fast_to_blas"
-reason = "blas"
-
-[[allowed_imports]]
-target = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
-source_kind = "SAME_PLANE_PORT"
-bond_id = "edge_fast_to_lapack"
-reason = "lapack"
-
-[[allowed_imports]]
-target = "impl/kernel_backend/vendor_host_native/kernel_host_native/kernel_host_native.hpp"
-source_kind = "SAME_PLANE_PORT"
-bond_id = "edge_fast_to_native"
-reason = "native"
-
-[[allowed_imports]]
-target = "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"
+target = "impl/ssot/schema_network_define/schema_network_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_kernel_ssot"
-reason = "Dtype"
+reason = "OpRequestSpec KernelScheduleSpec"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_handle_define/schema_handle_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_kernel_ssot"
+reason = "ArenaLease"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_kernel_ssot"
+reason = "ErrorCode"
 
 [[interfaces]]
 symbol = "kernel::execute"
 inputs = []
 outputs = ["Status"]
-intent = "op_fastpath_execute"
+intent = "Thin OpKind table trampoline; handlers under _topo_handlers"
 requires = []
 ensures = []
 invariant = []
 
 [algorithm]
-strategy = "DENSE_BLAS_MATMUL"
+strategy = "DENSE_TABLE_DISPATCH"
 time_complexity = "O(n)"
 space_complexity = "O(1)"
 

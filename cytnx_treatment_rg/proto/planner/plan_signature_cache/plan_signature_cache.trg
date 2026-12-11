@@ -5,6 +5,18 @@ rg_ref = "proto/planner/plan_signature_cache/plan_signature_cache.rg"
 site_id = "plan_signature_cache"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:da694a6c08401bbcc1d29acd0ebf9785c909177d7ae4315de921c76332174d38"
+source_digest = "sha256:f9de3e0e0145670d7f061b70ef1af8de149301c010140c5e1197375feebfba82"
 
 [[edges]]
+edge_id = "e001"
+caller_symbol = "plan_signature_cache::get_or_negotiate"
+caller_file = "impl/planner/plan_signature_cache/plan_signature_cache.hpp"
+caller_line = 46
+callee_symbol = "negotiate_from_meta"
+callee_site = "layout_backend_negotiate"
+bond_id = "edge_cache_to_negotiate"
+resolution = "explicit"
+mechanism = "direct_call"
+target_file = "impl/planner/layout_backend_negotiate/layout_backend_negotiate.hpp"
+target_start_line = 48
+target_end_line = 81

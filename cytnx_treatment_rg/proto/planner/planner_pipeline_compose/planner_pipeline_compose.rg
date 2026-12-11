@@ -82,7 +82,7 @@ reason = "Dtype promote on cold path."
 target = "impl/ssot/schema_layout_define/schema_layout_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_planner_ssot"
-reason = "LayoutDesc zero-extent check."
+reason = "RankNLayout zero-extent check."
 
 [[allowed_imports]]
 target = "<memory>"

@@ -14,7 +14,7 @@ DetOwnedResult det_owned(const ssot::OpRequestSpec& req_in) {
     out.code = ssot::ErrorCode::Dtype;
     return out;
   }
-  if (req.layout_a.rows == 0 || req.layout_a.rows != req.layout_a.cols) {
+  if (req.layout_a.dims[0] == 0 || req.layout_a.dims[0] != req.layout_a.dims[1]) {
     out.code = ssot::ErrorCode::Extent;
     return out;
   }
@@ -28,16 +28,16 @@ DetOwnedResult det_owned(const ssot::OpRequestSpec& req_in) {
   req.dtype_out = ssot::Dtype::Float64;
   req.layout_b = req.layout_a;
   req.b = req.a;
-  req.layout_out.rows = 1;
-  req.layout_out.cols = 1;
+  req.layout_out = cytnx::ssot::contiguous_rank2(1, 1);
   req.layout_out.row_major = true;
 
   ssot::ColdPlanResult cold{};
+  req.has_op_kind_seed = true;
+  req.op_kind_seed = ssot::OpKind::Det;
   out.code = conn_modeling_planner::adapt_forward_cold(req, &cold, &out.keep_alive);
   if (out.code != ssot::ErrorCode::Ok) return out;
 
   cold.schedule.op_kind = ssot::OpKind::Det;
-  cold.schedule.vendor_kind = ssot::VendorKind::OpenBlas;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = ssot::Dtype::Float64;
 

@@ -9,7 +9,7 @@ InvmOwnedResult invm_owned(const ssot::OpRequestSpec& req_in) {
   out.code = ssot::ErrorCode::Invalid;
   out.view = ssot::DenseBufferView{};
   ssot::OpRequestSpec req = req_in;
-  if (req.layout_a.rows == 0 || req.layout_a.rows != req.layout_a.cols) {
+  if (req.layout_a.dims[0] == 0 || req.layout_a.dims[0] != req.layout_a.dims[1]) {
     out.code = ssot::ErrorCode::Extent;
     return out;
   }
@@ -31,11 +31,12 @@ InvmOwnedResult invm_owned(const ssot::OpRequestSpec& req_in) {
   req.layout_out.row_major = true;
 
   ssot::ColdPlanResult cold{};
+  req.has_op_kind_seed = true;
+  req.op_kind_seed = ssot::OpKind::InvM;
   out.code = conn_modeling_planner::adapt_forward_cold(req, &cold, &out.keep_alive);
   if (out.code != ssot::ErrorCode::Ok) return out;
 
   cold.schedule.op_kind = ssot::OpKind::InvM;
-  cold.schedule.vendor_kind = ssot::VendorKind::OpenBlas;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = req.dtype_out;
 

@@ -5,6 +5,6 @@ rg_ref = "proto/ssot/schema_layout_define/schema_layout_define.rg"
 site_id = "schema_layout_define"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:3ffd5c62069427e0c3d3200888cb7d1201dc7f66cabc14e216b218fca0a32a3a"
+source_digest = "sha256:bb0dd07965ea1668264494fe277d2fc28cec1f276434e331998cc6df2a957ba4"
 
 [[edges]]

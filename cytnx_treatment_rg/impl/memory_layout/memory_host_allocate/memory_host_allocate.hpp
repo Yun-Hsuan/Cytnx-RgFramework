@@ -6,9 +6,13 @@
 #include "impl/memory_layout/arena_lease_issue/arena_lease_issue.hpp"
 namespace cytnx { namespace memory {
 inline ssot::ArenaLease host_allocate(WorkspacePool& pool,
-                                      ssot::LayoutDesc layout,
+                                      const ssot::RankNLayout& layout,
                                       ssot::Dtype dt, std::uint64_t id) {
-  return issue_lease(pool, nbytes_of(layout, dt), id);
+  std::uint64_t nbytes = 0;
+  if (nbytes_of(layout, dt, &nbytes) != ssot::ErrorCode::Ok) {
+    return ssot::ArenaLease{};
+  }
+  return issue_lease(pool, nbytes, id);
 }
 
 // Cold zero-fill for zero-extent additive identity (no hot BLAS).

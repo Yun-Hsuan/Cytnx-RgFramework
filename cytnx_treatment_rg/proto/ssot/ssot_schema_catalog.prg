@@ -119,6 +119,20 @@ domain = "schema"
 aggregate = "network"
 action = "define"
 
+[[sites]]
+role = "PORT"
+impl_file = "schema_tensor_define.hpp"
+interface_file = "NONE"
+rg_file = "proto/ssot/schema_tensor_define/schema_tensor_define.rg"
+trg_file = "proto/ssot/schema_tensor_define/schema_tensor_define.trg"
+topo_subdir = "NONE"
+intent = "BondSpec SymmetryKind TensorMeta POD"
+
+[sites.cka_binding]
+domain = "schema"
+aggregate = "tensor"
+action = "define"
+
 [[intra_plane_edges]]
 edge_id = "edge_handle_to_dtype"
 edge_kind = "PORT"
@@ -131,7 +145,7 @@ edge_id = "edge_handle_to_layout"
 edge_kind = "PORT"
 from_cka = "schema.handle.define"
 to_cka = "schema.layout.define"
-intent = "DenseBufferView use LayoutDesc"
+intent = "DenseBufferView use RankNLayout"
 
 [[intra_plane_edges]]
 edge_id = "edge_handle_to_network"
@@ -159,7 +173,35 @@ edge_id = "edge_network_to_layout"
 edge_kind = "PORT"
 from_cka = "schema.network.define"
 to_cka = "schema.layout.define"
-intent = "OpRequestSpec uses LayoutDesc"
+intent = "OpRequestSpec uses RankNLayout"
+
+[[intra_plane_edges]]
+edge_id = "edge_layout_to_dtype"
+edge_kind = "PORT"
+from_cka = "schema.layout.define"
+to_cka = "schema.dtype.define"
+intent = "dtype_nbytes width"
+
+[[intra_plane_edges]]
+edge_id = "edge_layout_to_error"
+edge_kind = "PORT"
+from_cka = "schema.layout.define"
+to_cka = "schema.error.define"
+intent = "fold and byte count status"
+
+[[intra_plane_edges]]
+edge_id = "edge_tensor_to_layout"
+edge_kind = "PORT"
+from_cka = "schema.tensor.define"
+to_cka = "schema.layout.define"
+intent = "TensorMeta bond array uses k_rank_n_cap"
+
+[[intra_plane_edges]]
+edge_id = "edge_tensor_to_dtype"
+edge_kind = "PORT"
+from_cka = "schema.tensor.define"
+to_cka = "schema.dtype.define"
+intent = "TensorMeta uses Dtype"
 
 [contract_syntax_profile]
 core_non_derogation = true

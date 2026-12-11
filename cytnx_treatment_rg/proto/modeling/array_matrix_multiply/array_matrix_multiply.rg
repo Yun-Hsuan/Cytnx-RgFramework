@@ -64,7 +64,7 @@ reason = "Dtype."
 target = "impl/ssot/schema_layout_define/schema_layout_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_modeling_ssot"
-reason = "LayoutDesc."
+reason = "RankNLayout."
 
 [[interfaces]]
 symbol = "array_matrix_multiply::matmul"

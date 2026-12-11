@@ -4,7 +4,7 @@
 
 using cytnx::ssot::Dtype;
 using cytnx::ssot::ErrorCode;
-using cytnx::ssot::LayoutDesc;
+using cytnx::ssot::RankNLayout;
 using cytnx::ssot::OpRequestSpec;
 
 TEST(ArrayPairCompose, MatchesMatmul) {
@@ -13,13 +13,15 @@ TEST(ArrayPairCompose, MatchesMatmul) {
   OpRequestSpec req{};
   req.dtype_a = Dtype::Float64;
   req.dtype_b = Dtype::Float64;
-  req.layout_a = LayoutDesc{2, 2, true};
-  req.layout_b = LayoutDesc{2, 2, true};
+  req.layout_a = cytnx::ssot::contiguous_rank2(2, 2);
+  req.layout_b = cytnx::ssot::contiguous_rank2(2, 2);
   req.a = a.data();
   req.b = b.data();
   auto r = cytnx::modeling::pair_compose(req);
   ASSERT_EQ(r.code, ErrorCode::Ok);
   auto* c = static_cast<double*>(r.view.buffer.data);
   EXPECT_DOUBLE_EQ(c[0], 19.0);
+  EXPECT_DOUBLE_EQ(c[1], 22.0);
+  EXPECT_DOUBLE_EQ(c[2], 43.0);
   EXPECT_DOUBLE_EQ(c[3], 50.0);
 }

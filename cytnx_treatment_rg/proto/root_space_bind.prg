@@ -114,6 +114,12 @@ to_ssot_plane = "@P_ssot"
 intent = "dtype layout handle OpRequest types"
 
 [[ssot_bindings]]
+binding_id = "bind_modeling_tensor_ssot"
+from_plane = "@P_modeling"
+to_ssot_plane = "@P_ssot"
+intent = "TensorMeta BondSpec SymmetryKind for UT identity"
+
+[[ssot_bindings]]
 binding_id = "bind_planner_ssot"
 from_plane = "@P_planner"
 to_ssot_plane = "@P_ssot"

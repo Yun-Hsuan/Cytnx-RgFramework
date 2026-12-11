@@ -27,6 +27,15 @@ requires = []
 ensures = []
 invariant = []
 
+[[interfaces]]
+symbol = "kernel_dense_lapack::stev_f64"
+inputs = ["double*", "double*", "size_t", "double*", "bool"]
+outputs = ["ErrorCode"]
+intent = "LAPACKE dstev COL_MAJOR tridiagonal eigenproblem"
+requires = []
+ensures = []
+invariant = []
+
 [algorithm]
 strategy = "DENSE_BLAS_MATMUL"
 time_complexity = "O(n)"

@@ -15,7 +15,7 @@ LstsqOwnedResult lstsq_owned(const ssot::OpRequestSpec& req_in) {
   out.code = ssot::ErrorCode::Invalid;
   out.rank = 0;
   ssot::OpRequestSpec req = req_in;
-  if (!req.a || !req.b || req.layout_a.rows == 0 || req.layout_a.cols == 0) {
+  if (!req.a || !req.b || req.layout_a.dims[0] == 0 || req.layout_a.dims[1] == 0) {
     out.code = ssot::ErrorCode::Extent;
     return out;
   }
@@ -24,15 +24,16 @@ LstsqOwnedResult lstsq_owned(const ssot::OpRequestSpec& req_in) {
     out.code = ssot::ErrorCode::Dtype;
     return out;
   }
-  const std::size_t m = req.layout_a.rows;
-  const std::size_t n = req.layout_a.cols;
-  const std::size_t nrhs = req.layout_b.cols == 0 ? 1 : req.layout_b.cols;
+  const std::size_t m = req.layout_a.dims[0];
+  const std::size_t n = req.layout_a.dims[1];
+  const std::size_t nrhs = req.layout_b.dims[1] == 0 ? 1 : req.layout_b.dims[1];
   const std::size_t k = std::min(m, n);
   req.dtype_out = req.dtype_a;
-  req.layout_out.rows = n;
-  req.layout_out.cols = nrhs;
+  req.layout_out = cytnx::ssot::contiguous_rank2(n, nrhs);
   req.layout_out.row_major = true;
   ssot::ColdPlanResult cold{};
+  req.has_op_kind_seed = true;
+  req.op_kind_seed = ssot::OpKind::Lstsq;
   out.code = conn_modeling_planner::adapt_forward_cold(req, &cold, &out.keep_alive);
   if (out.code != ssot::ErrorCode::Ok) return out;
   auto hold = std::make_shared<Hold>();
@@ -40,7 +41,6 @@ LstsqOwnedResult lstsq_owned(const ssot::OpRequestSpec& req_in) {
   hold->sbuf.resize(k * ssize(req.dtype_a));
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Lstsq;
-  cold.schedule.vendor_kind = ssot::VendorKind::OpenBlas;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = req.dtype_a;
   cold.schedule.decomp.s = hold->sbuf.data();
@@ -49,7 +49,7 @@ LstsqOwnedResult lstsq_owned(const ssot::OpRequestSpec& req_in) {
   out.s = ssot::DenseBufferView{
     (req.dtype_a == ssot::Dtype::Float32 || req.dtype_a == ssot::Dtype::Complex64)
       ? ssot::Dtype::Float32 : ssot::Dtype::Float64,
-    ssot::LayoutDesc{1, k, true},
+    ssot::contiguous_rank2(1, k),
     ssot::BufferHandle{0, hold->sbuf.data(), hold->sbuf.size()}};
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);
   return out;

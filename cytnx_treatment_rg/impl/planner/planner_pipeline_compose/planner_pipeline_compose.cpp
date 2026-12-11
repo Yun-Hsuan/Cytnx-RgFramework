@@ -9,8 +9,8 @@
 namespace cytnx { namespace planner {
 namespace {
 
-bool is_zero_extent(const ssot::LayoutDesc& a, const ssot::LayoutDesc& b) {
-  return a.rows == 0 || a.cols == 0 || b.rows == 0 || b.cols == 0;
+bool is_zero_extent(const ssot::RankNLayout& a, const ssot::RankNLayout& b) {
+  return ssot::dim_product(a) == 0 || ssot::dim_product(b) == 0;
 }
 
 template <typename Src, typename Dst>
@@ -27,8 +27,8 @@ ssot::ErrorCode maybe_promote_operands(ssot::OpRequestSpec* req,
     // Slice-2b only converts into Float64 for mixed float promote-matmul.
     return ssot::ErrorCode::Dtype;
   }
-  const std::uint64_t na = req->layout_a.rows * req->layout_a.cols;
-  const std::uint64_t nb = req->layout_b.rows * req->layout_b.cols;
+  const std::uint64_t na = ssot::dim_product(req->layout_a);
+  const std::uint64_t nb = ssot::dim_product(req->layout_b);
   auto* a64 = static_cast<double*>(
       conn_planner_memory::acquire_scratch(keep_alive, na * sizeof(double)));
   auto* b64 = static_cast<double*>(
@@ -69,27 +69,45 @@ ssot::ErrorCode run_cold(const ssot::OpRequestSpec& req_in,
   if (!out || !keep_alive_out) return ssot::ErrorCode::Invalid;
   out->req = req_in;
   out->lease = ssot::ArenaLease{};
+  out->schedule = ssot::KernelScheduleSpec{};
   keep_alive_out->reset();
 
-  ssot::ErrorCode ec = negotiate_dense_blas(&out->req);
-  if (ec != ssot::ErrorCode::Ok) return ec;
-  ec = build_arena_plan(out->req, &out->arena);
+  if (!out->req.has_op_kind_seed) return ssot::ErrorCode::Invalid;
+
+  const bool lease_primary = (out->req.nbytes_out != 0);
+
+  if (!lease_primary) {
+    ssot::ErrorCode ec = negotiate_dense_blas(&out->req);
+    if (ec != ssot::ErrorCode::Ok) return ec;
+  }
+
+  ssot::ErrorCode ec = build_arena_plan(out->req, &out->arena);
   if (ec != ssot::ErrorCode::Ok) return ec;
   out->handle = get_or_build(out->req);
   out->schedule.layout_a = out->req.layout_a;
   out->schedule.layout_b = out->req.layout_b;
   out->schedule.layout_out = out->req.layout_out;
   out->schedule.exec_dtype = out->req.dtype_out;
-  out->schedule.vendor_kind = select_vendor_kind(out->req.dtype_out);
-  out->schedule.use_blas =
-      (out->schedule.vendor_kind == ssot::VendorKind::OpenBlas);
-  out->schedule.op_kind = ssot::OpKind::Matmul;
   out->schedule.alpha = 1.0;
   out->schedule.beta = 0.0;
+  out->schedule.op_kind = out->req.op_kind_seed;
+  ssot::TensorMeta probe{};
+  probe.dtype = out->req.dtype_out;
+  NegotiateResult row{};
+  ec = negotiate_seeded(out->schedule.op_kind, probe, false, &row);
+  if (ec != ssot::ErrorCode::Ok) return ec;
+  out->schedule.vendor_kind = row.vendor;
+  out->schedule.use_blas = row.use_blas;
 
   *keep_alive_out = conn_planner_memory::create_workspace();
-  const bool zero_ext =
-      is_zero_extent(out->req.layout_a, out->req.layout_b);
+
+  bool zero_ext = false;
+  if (lease_primary) {
+    zero_ext = (out->arena.nbytes == 0);
+  } else {
+    zero_ext = is_zero_extent(out->req.layout_a, out->req.layout_b);
+  }
+
   if (zero_ext) {
     ec = conn_planner_memory::adapt_forward_materialize_zero(
         out->arena, *keep_alive_out, &out->lease);
@@ -99,9 +117,11 @@ ssot::ErrorCode run_cold(const ssot::OpRequestSpec& req_in,
   }
   if (ec != ssot::ErrorCode::Ok) return ec;
 
-  if (!zero_ext) {
+  if (!zero_ext && !lease_primary) {
     ec = maybe_promote_operands(&out->req, *keep_alive_out);
     if (ec != ssot::ErrorCode::Ok) return ec;
+  }
+  if (!zero_ext) {
     out->req.out = out->lease.data;
   }
   return ssot::ErrorCode::Ok;

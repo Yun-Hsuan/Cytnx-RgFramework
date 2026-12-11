@@ -18,11 +18,38 @@ source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_planner_ssot"
 reason = "PlanHandle"
 
+[[allowed_imports]]
+target = "impl/ssot/schema_network_define/schema_network_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "OpRequestSpec"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_tensor_define/schema_tensor_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "TensorMeta key"
+
+[[allowed_imports]]
+target = "impl/planner/layout_backend_negotiate/layout_backend_negotiate.hpp"
+source_kind = "SAME_PLANE_PORT"
+bond_id = "edge_cache_to_negotiate"
+reason = "Cached negotiate_from_meta"
+
 [[interfaces]]
 symbol = "plan_signature_cache::get_or_build"
 inputs = []
-outputs = ["Status"]
-intent = "plan_signature_cache"
+outputs = ["PlanHandle"]
+intent = "Slice-2 PlanHandle stub"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "plan_signature_cache::get_or_negotiate"
+inputs = []
+outputs = ["NegotiateResult"]
+intent = "Cache negotiate_from_meta by TensorMeta signature"
 requires = []
 ensures = []
 invariant = []

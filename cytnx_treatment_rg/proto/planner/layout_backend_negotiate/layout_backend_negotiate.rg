@@ -16,13 +16,55 @@ action = "negotiate"
 target = "impl/ssot/schema_layout_define/schema_layout_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_planner_ssot"
-reason = "Layout"
+reason = "RankNLayout"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_network_define/schema_network_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "VendorKind OpRequestSpec"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "Dtype"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_error_define/schema_error_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "ErrorCode"
+
+[[allowed_imports]]
+target = "impl/ssot/schema_tensor_define/schema_tensor_define.hpp"
+source_kind = "SSOT_TYPE_REF"
+bond_id = "bind_planner_ssot"
+reason = "TensorMeta"
 
 [[interfaces]]
-symbol = "layout_backend_negotiate::negotiate"
+symbol = "layout_backend_negotiate::negotiate_from_meta"
 inputs = []
-outputs = ["Status"]
-intent = "layout_backend_negotiate"
+outputs = ["NegotiateResult"]
+intent = "EagerMicroPlan layout vendor OpTag table"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "layout_backend_negotiate::negotiate_dense_blas"
+inputs = []
+outputs = ["ErrorCode"]
+intent = "Force row_major on OpRequestSpec"
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "layout_backend_negotiate::negotiate_permute"
+inputs = ["TensorMeta", "bool"]
+outputs = ["NegotiateResult"]
+intent = "Explicit OpTag::Permute table row. A miss returns ErrorCode."
 requires = []
 ensures = []
 invariant = []
@@ -33,7 +75,7 @@ time_complexity = "O(n)"
 space_complexity = "O(1)"
 
 [memory_and_effects]
-memory_policy = "BOUNDED_DYNAMIC"
+memory_policy = "NONE"
 ownership_model = "VALUE_COPY"
 global_state = "FORBIDDEN"
 mutation = "LOCAL_EPHEMERAL"
@@ -42,4 +84,4 @@ banned_ast = ["SHARED_MUTABLE_GLOBAL", "CROSS_PLANE_DIRECT_IMPORT"]
 
 [failure_mode]
 mode = "RETURN_STATUS"
-error_domain = "Status"
+error_domain = "ErrorCode"

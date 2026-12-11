@@ -19,18 +19,20 @@ GemmOwnedResult gemm_owned(const ssot::OpRequestSpec& req_in, double alpha,
     out.code = ssot::ErrorCode::Dtype;
     return out;
   }
-  if (req.layout_a.cols != req.layout_b.rows) {
+  if (req.layout_a.dims[1] != req.layout_b.dims[0]) {
     out.code = ssot::ErrorCode::Extent;
     return out;
   }
-  req.layout_out.rows = req.layout_a.rows;
-  req.layout_out.cols = req.layout_b.cols;
+  req.layout_out = cytnx::ssot::contiguous_rank2(req.layout_a.dims[0], req.layout_b.dims[1]);
   req.layout_out.row_major = true;
+  req.has_op_kind_seed = true;
+  req.op_kind_seed = ssot::OpKind::Gemm;
 
   ssot::ColdPlanResult cold{};
   out.code = conn_modeling_planner::adapt_forward_cold(req, &cold, &out.keep_alive);
   if (out.code != ssot::ErrorCode::Ok) return out;
 
+  cold.schedule.op_kind = ssot::OpKind::Gemm;
   cold.schedule.alpha = alpha;
   cold.schedule.beta = beta;
 
@@ -39,8 +41,8 @@ GemmOwnedResult gemm_owned(const ssot::OpRequestSpec& req_in, double alpha,
   out.view.buffer = ssot::BufferHandle{cold.lease.id, cold.lease.data,
                                        cold.lease.nbytes};
 
-  const bool zero_ext = cold.req.layout_a.rows == 0 || cold.req.layout_a.cols == 0 ||
-                        cold.req.layout_b.rows == 0 || cold.req.layout_b.cols == 0;
+  const bool zero_ext = cold.req.layout_a.dims[0] == 0 || cold.req.layout_a.dims[1] == 0 ||
+                        cold.req.layout_b.dims[0] == 0 || cold.req.layout_b.dims[1] == 0;
   if (zero_ext) {
     out.code = ssot::ErrorCode::Ok;
     return out;

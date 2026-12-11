@@ -17,19 +17,19 @@ ssot::ErrorCode invm_impl(const T* a, std::size_t n, T* out,
   std::vector<lapack_int> ipiv(n);
   const lapack_int ni = static_cast<lapack_int>(n);
   lapack_int info =
-      getrf(LAPACK_ROW_MAJOR, ni, ni, out, ni, ipiv.data());
+      getrf(LAPACK_COL_MAJOR, ni, ni, out, ni, ipiv.data());
   if (info < 0) return ssot::ErrorCode::Internal;
   if (info > 0) return ssot::ErrorCode::Invalid;
-  info = getri(LAPACK_ROW_MAJOR, ni, out, ni, ipiv.data());
+  info = getri(LAPACK_COL_MAJOR, ni, out, ni, ipiv.data());
   if (info != 0) return ssot::ErrorCode::Invalid;
   return ssot::ErrorCode::Ok;
 }
 
 template <typename T>
 ssot::ErrorCode qr_impl(const T* a, std::size_t m, std::size_t n, T* q, T* r,
-                        lapack_int (*geqrf)(int, lapack_int, lapack_int, T*,
+                        lapack_int (*gelqf)(int, lapack_int, lapack_int, T*,
                                             lapack_int, T*),
-                        lapack_int (*orgqr)(int, lapack_int, lapack_int,
+                        lapack_int (*orglq)(int, lapack_int, lapack_int,
                                             lapack_int, T*, lapack_int,
                                             const T*)) {
   if (!a || !q || !r || m == 0 || n == 0) return ssot::ErrorCode::Invalid;
@@ -39,19 +39,19 @@ ssot::ErrorCode qr_impl(const T* a, std::size_t m, std::size_t n, T* q, T* r,
   const lapack_int mi = static_cast<lapack_int>(m);
   const lapack_int ni = static_cast<lapack_int>(n);
   const lapack_int ki = static_cast<lapack_int>(k);
+  // Row-major M x N is column-major N x M. gelqf tau is passed through.
   lapack_int info =
-      geqrf(LAPACK_ROW_MAJOR, mi, ni, work.data(), ni, tau.data());
+      gelqf(LAPACK_COL_MAJOR, ni, mi, work.data(), ni, tau.data());
   if (info != 0) return ssot::ErrorCode::Internal;
-  // R is upper trapezoid in work.
   std::memset(r, 0, k * n * sizeof(T));
   for (std::size_t i = 0; i < k; ++i) {
-    for (std::size_t j = i; j < n; ++j) {
-      r[i * n + j] = work[i * n + j];
-    }
+    std::memcpy(r + i * n + i, work.data() + i * n + i, (n - i) * sizeof(T));
   }
-  std::memcpy(q, work.data(), m * n * sizeof(T));
-  info = orgqr(LAPACK_ROW_MAJOR, mi, ki, ki, q, ni, tau.data());
+  info = orglq(LAPACK_COL_MAJOR, ki, mi, ki, work.data(), ni, tau.data());
   if (info != 0) return ssot::ErrorCode::Internal;
+  for (std::size_t i = 0; i < m; ++i) {
+    std::memcpy(q + i * k, work.data() + i * n, k * sizeof(T));
+  }
   return ssot::ErrorCode::Ok;
 }
 }  // namespace
@@ -61,7 +61,7 @@ ssot::ErrorCode det_f64(const double* a, std::size_t n, double* out_det) {
   std::vector<double> work(a, a + n * n);
   std::vector<lapack_int> ipiv(n);
   const lapack_int info = LAPACKE_dgetrf(
-      LAPACK_ROW_MAJOR, static_cast<lapack_int>(n), static_cast<lapack_int>(n),
+      LAPACK_COL_MAJOR, static_cast<lapack_int>(n), static_cast<lapack_int>(n),
       work.data(), static_cast<lapack_int>(n), ipiv.data());
   if (info < 0) return ssot::ErrorCode::Internal;
   if (info > 0) {
@@ -100,19 +100,19 @@ ssot::ErrorCode invm_c128(const std::complex<double>* a, std::size_t n,
 
 ssot::ErrorCode qr_f64(const double* a, std::size_t m, std::size_t n, double* q,
                        double* r) {
-  return qr_impl<double>(a, m, n, q, r, LAPACKE_dgeqrf, LAPACKE_dorgqr);
+  return qr_impl<double>(a, m, n, q, r, LAPACKE_dgelqf, LAPACKE_dorglq);
 }
 ssot::ErrorCode qr_f32(const float* a, std::size_t m, std::size_t n, float* q,
                        float* r) {
-  return qr_impl<float>(a, m, n, q, r, LAPACKE_sgeqrf, LAPACKE_sorgqr);
+  return qr_impl<float>(a, m, n, q, r, LAPACKE_sgelqf, LAPACKE_sorglq);
 }
 ssot::ErrorCode qr_c64(const std::complex<float>* a, std::size_t m, std::size_t n,
                        std::complex<float>* q, std::complex<float>* r) {
   return qr_impl<lapack_complex_float>(
       reinterpret_cast<const lapack_complex_float*>(a), m, n,
       reinterpret_cast<lapack_complex_float*>(q),
-      reinterpret_cast<lapack_complex_float*>(r), LAPACKE_cgeqrf,
-      LAPACKE_cungqr);
+      reinterpret_cast<lapack_complex_float*>(r), LAPACKE_cgelqf,
+      LAPACKE_cunglq);
 }
 ssot::ErrorCode qr_c128(const std::complex<double>* a, std::size_t m,
                         std::size_t n, std::complex<double>* q,
@@ -120,8 +120,8 @@ ssot::ErrorCode qr_c128(const std::complex<double>* a, std::size_t m,
   return qr_impl<lapack_complex_double>(
       reinterpret_cast<const lapack_complex_double*>(a), m, n,
       reinterpret_cast<lapack_complex_double*>(q),
-      reinterpret_cast<lapack_complex_double*>(r), LAPACKE_zgeqrf,
-      LAPACKE_zungqr);
+      reinterpret_cast<lapack_complex_double*>(r), LAPACKE_zgelqf,
+      LAPACKE_zunglq);
 }
 
 namespace {
@@ -139,12 +139,13 @@ ssot::ErrorCode gesvd_impl(
   const lapack_int mi = static_cast<lapack_int>(m);
   const lapack_int ni = static_cast<lapack_int>(n);
   const char job = svd_job(economy);
-  const lapack_int ldu = economy ? static_cast<lapack_int>(k) : mi;
-  const lapack_int ldvt = ni;
+  // COL_MAJOR (N, M): first factor pointer is vT, second is U.
+  const lapack_int ld_vt = ni;
+  const lapack_int ld_u = economy ? static_cast<lapack_int>(k) : mi;
   std::vector<S> superb(k);
   const lapack_int info =
-      fn(LAPACK_ROW_MAJOR, job, job, mi, ni, work.data(), ni, s, u, ldu, vt,
-         ldvt, superb.data());
+      fn(LAPACK_COL_MAJOR, job, job, ni, mi, work.data(), ni, s, vt, ld_vt, u,
+         ld_u, superb.data());
   if (info != 0) return ssot::ErrorCode::Internal;
   return ssot::ErrorCode::Ok;
 }
@@ -160,9 +161,10 @@ ssot::ErrorCode gesdd_impl(
   const lapack_int ni = static_cast<lapack_int>(n);
   const std::size_t kk = std::min(m, n);
   const char job = svd_job(economy);
-  const lapack_int ldu = economy ? static_cast<lapack_int>(kk) : mi;
+  const lapack_int ld_vt = ni;
+  const lapack_int ld_u = economy ? static_cast<lapack_int>(kk) : mi;
   const lapack_int info =
-      fn(LAPACK_ROW_MAJOR, job, mi, ni, work.data(), ni, s, u, ldu, vt, ni);
+      fn(LAPACK_COL_MAJOR, job, ni, mi, work.data(), ni, s, vt, ld_vt, u, ld_u);
   if (info != 0) return ssot::ErrorCode::Internal;
   return ssot::ErrorCode::Ok;
 }
@@ -229,7 +231,7 @@ ssot::ErrorCode eigh_impl(const T* a, std::size_t n, W* w, T* v, bool compute_v,
   const char job = compute_v ? 'V' : 'N';
   const lapack_int ni = static_cast<lapack_int>(n);
   const lapack_int info =
-      fn(LAPACK_ROW_MAJOR, job, 'U', ni, work.data(), ni, w);
+      fn(LAPACK_COL_MAJOR, job, 'U', ni, work.data(), ni, w);
   if (info != 0) return ssot::ErrorCode::Internal;
   if (compute_v) std::memcpy(v, work.data(), n * n * sizeof(T));
   return ssot::ErrorCode::Ok;
@@ -270,8 +272,8 @@ ssot::ErrorCode eig_impl(const T* a, std::size_t n, T* w, T* v, bool compute_v,
   const char jobvl = compute_v ? 'V' : 'N';
   T* vl = compute_v ? v : nullptr;
   const lapack_int info =
-      fn(LAPACK_ROW_MAJOR, jobvl, 'N', ni, work.data(), ni, w, vl, ni, nullptr,
-         ni);
+      fn(LAPACK_COL_MAJOR, jobvl, 'N', ni, work.data(), ni, w, vl, ni, nullptr,
+         1);
   if (info != 0) return ssot::ErrorCode::Internal;
   return ssot::ErrorCode::Ok;
 }
@@ -355,5 +357,19 @@ ssot::ErrorCode lstsq_c128(const std::complex<double>* a, std::size_t m,
       reinterpret_cast<const lapack_complex_double*>(a), m, n,
       reinterpret_cast<const lapack_complex_double*>(b), nrhs,
       reinterpret_cast<lapack_complex_double*>(x), s, rank, LAPACKE_zgelsd);
+}
+
+ssot::ErrorCode stev_f64(double* diag, double* sub, std::size_t k, double* z,
+                         bool want_vec) {
+  if (diag == nullptr || sub == nullptr || z == nullptr || k == 0) {
+    return ssot::ErrorCode::Invalid;
+  }
+  const lapack_int n = static_cast<lapack_int>(k);
+  const lapack_int ldz = want_vec ? n : 1;
+  const char job = want_vec ? 'V' : 'N';
+  const lapack_int info =
+      LAPACKE_dstev(LAPACK_COL_MAJOR, job, n, diag, sub, z, ldz);
+  if (info != 0) return ssot::ErrorCode::Internal;
+  return ssot::ErrorCode::Ok;
 }
 }}  // namespace cytnx::kernel

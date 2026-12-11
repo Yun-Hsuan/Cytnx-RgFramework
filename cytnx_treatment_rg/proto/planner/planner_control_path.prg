@@ -130,6 +130,12 @@ edge_kind = "PORT"
 from_cka = "planner.pipeline.compose"
 to_cka = "backend.plan.contract"
 intent = "pipeline backend port"
+[[intra_plane_edges]]
+edge_id = "edge_cache_to_negotiate"
+edge_kind = "PORT"
+from_cka = "plan.signature.cache"
+to_cka = "layout.backend.negotiate"
+intent = "cache wraps negotiate_from_meta"
 
 [contract_syntax_profile]
 core_non_derogation = true

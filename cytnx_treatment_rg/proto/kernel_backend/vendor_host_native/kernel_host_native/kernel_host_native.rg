@@ -27,6 +27,15 @@ requires = []
 ensures = []
 invariant = []
 
+[[interfaces]]
+symbol = "kernel_host_native::permute_nd_f64"
+inputs = ["double*", "double*", "uint64*", "uint64", "uint64*"]
+outputs = ["ErrorCode"]
+intent = "Host ND permute f64 (Movemem spirit; no HPTT)"
+requires = []
+ensures = []
+invariant = []
+
 [algorithm]
 strategy = "NATIVE_INTEGER_MATMUL"
 time_complexity = "O(n)"

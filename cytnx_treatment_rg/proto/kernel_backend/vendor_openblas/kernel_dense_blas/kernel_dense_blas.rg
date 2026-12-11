@@ -54,6 +54,15 @@ requires = []
 ensures = []
 invariant = []
 
+[[interfaces]]
+symbol = "kernel_dense_blas::gemv_f64"
+inputs = []
+outputs = ["Status"]
+intent = "Fortran dgemv T on the row-major buffer"
+requires = []
+ensures = []
+invariant = []
+
 [algorithm]
 strategy = "DENSE_BLAS_MATMUL"
 time_complexity = "O(n)"

@@ -18,5 +18,5 @@ bond_id = "conn_planner_backend"
 resolution = "explicit"
 mechanism = "direct_call"
 target_file = "impl/kernel_backend/backend_dispatch_compose/backend_dispatch_compose.hpp"
-target_start_line = 8
-target_end_line = 9
+target_start_line = 6
+target_end_line = 6

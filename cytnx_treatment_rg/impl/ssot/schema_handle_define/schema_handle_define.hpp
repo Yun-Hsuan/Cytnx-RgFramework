@@ -22,10 +22,9 @@ struct ArenaLease {
   std::uint64_t id;
 };
 
-// Strangler Matmul result surface for gtest (not a modeling Tensor).
 struct DenseBufferView {
   Dtype dtype;
-  LayoutDesc layout;
+  RankNLayout layout;
   BufferHandle buffer;
 };
 
