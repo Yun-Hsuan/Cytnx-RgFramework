@@ -11,13 +11,13 @@ parent_cka = "kernel.backend.dispatch"
 
 [identity.cka_binding]
 domain = "vendor"
-aggregate = "openblas"
+aggregate = "dense_host"
 action = "region"
 
 [layout]
-proto_dir = "proto/kernel_backend/vendor_openblas"
-impl_dir = "impl/kernel_backend/vendor_openblas"
-test_dir = "test/kernel_backend/vendor_openblas"
+proto_dir = "proto/kernel_backend/vendor_dense_host"
+impl_dir = "impl/kernel_backend/vendor_dense_host"
+test_dir = "test/kernel_backend/vendor_dense_host"
 
 [[subplanes]]
 
@@ -25,8 +25,8 @@ test_dir = "test/kernel_backend/vendor_openblas"
 role = "ADAPTER"
 impl_file = "kernel_dense_blas.hpp"
 interface_file = "NONE"
-rg_file = "proto/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.rg"
-trg_file = "proto/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.trg"
+rg_file = "proto/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.rg"
+trg_file = "proto/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.trg"
 topo_subdir = "NONE"
 intent = "OpenBLAS Matmul gemm adapter"
 
@@ -38,8 +38,8 @@ action = "blas"
 role = "ADAPTER"
 impl_file = "kernel_dense_lapack.hpp"
 interface_file = "NONE"
-rg_file = "proto/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.rg"
-trg_file = "proto/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.trg"
+rg_file = "proto/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.rg"
+trg_file = "proto/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.trg"
 topo_subdir = "NONE"
 intent = "OpenBLAS LAPACKE det/decomp adapter"
 
@@ -47,6 +47,20 @@ intent = "OpenBLAS LAPACKE det/decomp adapter"
 domain = "kernel"
 aggregate = "dense"
 action = "lapack"
+
+[[intra_plane_edges]]
+edge_id = "edge_fast_to_blas"
+edge_kind = "PORT"
+from_cka = "op.fastpath.execute"
+to_cka = "kernel.dense.blas"
+intent = "fastpath BLAS"
+
+[[intra_plane_edges]]
+edge_id = "edge_fast_to_lapack"
+edge_kind = "PORT"
+from_cka = "op.fastpath.execute"
+to_cka = "kernel.dense.lapack"
+intent = "fastpath LAPACK"
 
 [[intra_plane_edges]]
 edge_id = "edge_blas_to_family"

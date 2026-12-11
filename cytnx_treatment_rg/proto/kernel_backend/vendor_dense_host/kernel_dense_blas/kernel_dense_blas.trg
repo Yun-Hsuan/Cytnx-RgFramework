@@ -1,7 +1,7 @@
 [header]
 schema_version = "1.9"
 trg_id = "trg_kernel_dense_blas_001"
-rg_ref = "proto/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.rg"
+rg_ref = "proto/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.rg"
 site_id = "kernel_dense_blas"
 law_rank = 0
 lang = "cpp"

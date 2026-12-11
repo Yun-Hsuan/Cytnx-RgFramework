@@ -19,13 +19,13 @@ bond_id = "edge_fast_to_family"
 reason = "family map"
 
 [[allowed_imports]]
-target = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
+target = "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
 source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fast_to_blas"
 reason = "blas"
 
 [[allowed_imports]]
-target = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 source_kind = "SAME_PLANE_PORT"
 bond_id = "edge_fast_to_lapack"
 reason = "lapack"

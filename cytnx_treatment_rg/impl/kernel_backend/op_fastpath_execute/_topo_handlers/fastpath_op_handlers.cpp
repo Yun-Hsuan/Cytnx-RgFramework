@@ -1,7 +1,7 @@
 #include "impl/kernel_backend/op_fastpath_execute/_topo_handlers/fastpath_handler_api.hpp"
 #include "impl/kernel_backend/kernel_family_contract/kernel_family_contract.hpp"
-#include "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
-#include "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+#include "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
+#include "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 #include "impl/kernel_backend/vendor_host_native/kernel_host_native/kernel_host_native.hpp"
 #include <complex>
 

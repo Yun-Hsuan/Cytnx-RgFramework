@@ -20,20 +20,20 @@ impl_dir = "impl/kernel_backend"
 test_dir = "test/kernel_backend"
 
 [[subplanes]]
-cka = "vendor.openblas.region"
-prg_path = "proto/kernel_backend/vendor_openblas/vendor_openblas.prg"
+cka = "vendor.dense_host.region"
+prg_path = "proto/kernel_backend/vendor_dense_host/vendor_dense_host.prg"
 intent = "OpenBLAS vendor subplane; no cross-vendor edges"
 [[subplanes]]
 cka = "vendor.host_native.region"
 prg_path = "proto/kernel_backend/vendor_host_native/vendor_host_native.prg"
 intent = "Host-native vendor subplane; no cross-vendor edges"
 [[subplanes]]
-cka = "vendor.mkl.region"
-prg_path = "proto/kernel_backend/vendor_mkl/vendor_mkl.prg"
+cka = "vendor.host_matrix.region"
+prg_path = "proto/kernel_backend/vendor_host_matrix/vendor_host_matrix.prg"
 intent = "MKL vendor subplane skeleton; no OpenBLAS includes"
 [[subplanes]]
-cka = "vendor.cublas.region"
-prg_path = "proto/kernel_backend/vendor_cublas/vendor_cublas.prg"
+cka = "vendor.device_matrix.region"
+prg_path = "proto/kernel_backend/vendor_device_matrix/vendor_device_matrix.prg"
 intent = "cuBLAS vendor subplane skeleton; no OpenBLAS includes"
 
 [[sites]]
@@ -112,42 +112,6 @@ edge_kind = "PORT"
 from_cka = "op.fastpath.execute"
 to_cka = "kernel.family.contract"
 intent = "fastpath reads VendorKind family map"
-[[intra_plane_edges]]
-edge_id = "edge_fast_to_blas"
-edge_kind = "PORT"
-from_cka = "op.fastpath.execute"
-to_cka = "kernel.dense.blas"
-intent = "fastpath BLAS"
-[[intra_plane_edges]]
-edge_id = "edge_fast_to_lapack"
-edge_kind = "PORT"
-from_cka = "op.fastpath.execute"
-to_cka = "kernel.dense.lapack"
-intent = "fastpath LAPACK"
-[[intra_plane_edges]]
-edge_id = "edge_lapack_to_family"
-edge_kind = "PORT"
-from_cka = "kernel.dense.lapack"
-to_cka = "kernel.family.contract"
-intent = "lapack family"
-[[intra_plane_edges]]
-edge_id = "edge_fast_to_native"
-edge_kind = "PORT"
-from_cka = "op.fastpath.execute"
-to_cka = "kernel.host.native"
-intent = "fastpath native"
-[[intra_plane_edges]]
-edge_id = "edge_blas_to_family"
-edge_kind = "PORT"
-from_cka = "kernel.dense.blas"
-to_cka = "kernel.family.contract"
-intent = "blas family"
-[[intra_plane_edges]]
-edge_id = "edge_native_to_family"
-edge_kind = "PORT"
-from_cka = "kernel.host.native"
-to_cka = "kernel.family.contract"
-intent = "native family"
 
 [contract_syntax_profile]
 core_non_derogation = true
@@ -207,6 +171,6 @@ notes = ["Unit mirrors under test/<plane>/<site>/."]
 [draft_fill_notes]
 notes = [
   "Matmul unlabeled CPU only; DRAFT state.",
-  "vendor_openblas and vendor_host_native own moved Matmul adapter sites."
+  "vendor_dense_host and vendor_host_native own moved Matmul adapter sites."
 ]
 

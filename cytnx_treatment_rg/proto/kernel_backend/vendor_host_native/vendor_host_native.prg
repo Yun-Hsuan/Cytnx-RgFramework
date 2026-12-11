@@ -36,6 +36,13 @@ aggregate = "host"
 action = "native"
 
 [[intra_plane_edges]]
+edge_id = "edge_fast_to_native"
+edge_kind = "PORT"
+from_cka = "op.fastpath.execute"
+to_cka = "kernel.host.native"
+intent = "fastpath native"
+
+[[intra_plane_edges]]
 edge_id = "edge_native_to_family"
 edge_kind = "PORT"
 from_cka = "kernel.host.native"

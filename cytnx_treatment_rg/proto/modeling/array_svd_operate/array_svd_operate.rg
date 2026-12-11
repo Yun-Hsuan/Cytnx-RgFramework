@@ -75,7 +75,7 @@ requires = []
 ensures = []
 invariant = []
 
-
+[[interfaces]]
 symbol = "array_svd_operate::svd_owned"
 inputs = []
 outputs = ["Status"]

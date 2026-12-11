@@ -29,7 +29,7 @@ Core architectural transformation:
 - **Eager Ad-Hoc Interpretation -> Control Plane vs Data Plane Split**:
   - **Control Plane (Cold Path)**: `@P_modeling` declares physical tensor networks (`Network`, `UniTensor`, `Bond`, `Symmetry`, `LinOp`); `@P_planner` lowers physics into block-algebra IR, negotiates `Memory Layout x Compute Backend` capabilities, runs `OptimalTreeSolver`, and computes a global intermediate-liveness `MemoryArenaPlan`.
   - **Data Plane (Hot Path)**: `@P_memory_layout` materializes ONE contiguous Workspace Arena and issues a pinned `ArenaLease` once across `conn_memory_backend`; `@P_kernel_backend` binds a `PlanHandle` whose `PlanExecutor` runs all scheduled kernels directly on that single leased memory region with **zero per-op DTO crossings and zero per-op allocations** across thousands of DMRG/TDVP/iTEBD sweeps.
-- **Coupled Storage + Vendor Math -> Two Orthogonal Extensibility Axes**: Physical memory representations (`@P_memory_layout`: Dense, Diagonal, Block-Segmented, Block-Packed, External NumPy Borrow, future CSR/COO, future Multi-GPU Sharded) are cleanly separated from pluggable vendor compute substrates under `@P_kernel_backend`. Vendors are **not** collapsed into one dual-library site: the kernel plane keeps a **control layer** at the root and isolates each library source in its own `[[subplanes]]` directory (`vendor_host_native`, `vendor_openblas`, `vendor_mkl`, `vendor_hptt`, `vendor_arpack`, `vendor_cuda_native`, `vendor_cublas`, `vendor_cusolver`, `vendor_cutensor`, `vendor_cuquantum`, future NCCL/ROCm). OpenBLAS and MKL MUST NOT share one ADAPTER stem.
+- **Coupled Storage + Vendor Math -> Two Orthogonal Extensibility Axes**: Physical memory representations (`@P_memory_layout`: Dense, Diagonal, Block-Segmented, Block-Packed, External NumPy Borrow, future CSR/COO, future Multi-GPU Sharded) are cleanly separated from pluggable vendor compute substrates under `@P_kernel_backend`. Vendors are **not** collapsed into one dual-library site: the kernel plane keeps a **control layer** at the root and isolates each library source in its own `[[subplanes]]` directory (`vendor_host_native`, `vendor_dense_host`, `vendor_host_matrix`, `vendor_hptt`, `vendor_arpack`, `vendor_cuda_native`, `vendor_device_matrix`, `vendor_cusolver`, `vendor_cutensor`, `vendor_cuquantum`, future NCCL/ROCm). OpenBLAS and MKL MUST NOT share one ADAPTER stem.
 
 ---
 
@@ -779,8 +779,8 @@ test/planner/<sites>/...
 - `symbol_sector_lower` (`DOMAIN_CORE`): Lowers symmetry sector tables, fermion swap signs, `is_diag` flags, and `type_promote` outputs into flat block-algebra IR nodes. Eliminates the 322 scattered `is_diag` checks in baseline.
 - `contraction_order_solve` (`DOMAIN_CORE`): Absorbs `src/search_tree.cpp`, `include/search_tree.hpp` (`OptimalTreeSolver`, `PseudoUniTensor`), and `src/contraction_tree.cpp` (`ContractionTree`). Strictly preserves exact heuristic tie-breaking order (`AGENTS.md` physics guardrail). Also evaluates whole-network offload eligibility (all operands on one GPU + `cuQuantum` capability present).
 - `layout_backend_negotiate` (`DOMAIN_CORE`): Queries `LayoutCapabilityProfile` and `KernelCapabilityProfile` to pick both the physical memory representation and the **vendor subplane** (`VendorKind` in `KernelScheduleSpec`) per IR node:
-  - Example 1 (MKL present, fp/complex block contraction): selects `BlockPacked` (or grouped pointer array) + `vendor_mkl` site `mkl_gemm_batch_adapt` (replaces `#ifdef UNI_MKL` in `BlockUniTensor.cpp:1083`).
-  - Example 2 (OpenBLAS only): selects `BlockSegmented` + per-block `vendor_openblas` site `kernel_dense_blas` (legacy stem under that subplane) Gemm.
+  - Example 1 (MKL present, fp/complex block contraction): selects `BlockPacked` (or grouped pointer array) + `vendor_host_matrix` site `mkl_gemm_batch_adapt` (replaces `#ifdef UNI_MKL` in `BlockUniTensor.cpp:1083`).
+  - Example 2 (OpenBLAS only): selects `BlockSegmented` + per-block `vendor_dense_host` site `kernel_dense_blas` (legacy stem under that subplane) Gemm.
   - Example 2b (integer/bool dtype): selects `vendor_host_native` site `kernel_host_native` Matmul.
   - Example 3 (Single GPU + cuTENSOR): selects `DenseContiguous`/`BlockPacked` device slab + `vendor_cutensor` cuTensordot (avoiding explicit transpose scratchpad).
   - Example 4 (Single GPU + cuQuantum whole-network): lowers whole graph to `vendor_cuquantum` cutensornet descriptor.
@@ -941,11 +941,11 @@ flowchart TB
     subgraph vNative ["subplane vendor_host_native"]
       fNat["kernel_host_native ADAPTER"]
     end
-    subgraph vOb ["subplane vendor_openblas"]
+    subgraph vOb ["subplane vendor_dense_host"]
       fObBlas["kernel_dense_blas ADAPTER CBLAS Gemm"]
       fObLapack["kernel_dense_lapack ADAPTER LAPACKE"]
     end
-    subgraph vMkl ["subplane vendor_mkl"]
+    subgraph vMkl ["subplane vendor_host_matrix"]
       fMkl["mkl_gemm_adapt / mkl_lapack_adapt"]
     end
     subgraph vHptt ["subplane vendor_hptt"]
@@ -957,7 +957,7 @@ flowchart TB
     subgraph vCuN ["subplane vendor_cuda_native"]
       fCuN["device native adapters"]
     end
-    subgraph vCuB ["subplane vendor_cublas"]
+    subgraph vCuB ["subplane vendor_device_matrix"]
       fCuB["cublas adapters"]
     end
     subgraph vCuT ["subplane vendor_cutensor"]
@@ -1009,14 +1009,14 @@ proto/kernel_backend/
 |-- session_graph_retain/...
 |-- vendor_host_native/vendor_host_native.prg
 |   `-- kernel_host_native/...
-|-- vendor_openblas/vendor_openblas.prg
+|-- vendor_dense_host/vendor_dense_host.prg
 |   |-- kernel_dense_blas/...            # CBLAS Gemm only (legacy stem)
 |   `-- kernel_dense_lapack/...          # LAPACKE Det/Gesvd/Sdd/Eigh/Eig/Qr/InvM/Lstsq
-|-- vendor_mkl/vendor_mkl.prg            # later
+|-- vendor_host_matrix/vendor_host_matrix.prg            # later
 |-- vendor_hptt/vendor_hptt.prg          # later
 |-- vendor_arpack/vendor_arpack.prg      # later
 |-- vendor_cuda_native/...               # later
-|-- vendor_cublas/...                    # later (cuBLAS; cusolver/curand as sibling vendor_* )
+|-- vendor_device_matrix/...                    # later (cuBLAS; cusolver/curand as sibling vendor_* )
 |-- vendor_cutensor/...                  # later
 `-- vendor_cuquantum/...                 # later
 impl/kernel_backend/<control sites>/...
@@ -1030,13 +1030,13 @@ test/kernel_backend/...                  # 1:1 mirrors + benchmarks projection
 |----------------------|---------------------|
 | `src/backend/*_internal_interface.*` | control: `backend_dispatch_compose` |
 | `src/backend/linalg_internal_cpu/` non-LAPACK, `algo_internal_cpu/`, `random_internal_cpu/` | `vendor_host_native` / `kernel_host_native` |
-| `include/backend/lapack_wrapper.hpp` OpenBLAS CBLAS Gemm | `vendor_openblas` / `kernel_dense_blas` |
-| `include/backend/lapack_wrapper.hpp` OpenBLAS/LAPACKE decompose | `vendor_openblas` / `kernel_dense_lapack` |
-| MKL `Gemm_Batch` / MKL headers | `vendor_mkl` (separate subplane; NOT under openblas) |
+| `include/backend/lapack_wrapper.hpp` OpenBLAS CBLAS Gemm | `vendor_dense_host` / `kernel_dense_blas` |
+| `include/backend/lapack_wrapper.hpp` OpenBLAS/LAPACKE decompose | `vendor_dense_host` / `kernel_dense_lapack` |
+| MKL `Gemm_Batch` / MKL headers | `vendor_host_matrix` (separate subplane; NOT under openblas) |
 | HPTT path in Movemem | `vendor_hptt` |
 | `arpack_wrapper.hpp`, arpack helpers | `vendor_arpack` |
 | `src/backend/linalg_internal_gpu/` native utils | `vendor_cuda_native` |
-| cuBLAS / cuSOLVER / cuRAND / CUB + `cuLibraryHandle` | `vendor_cublas` / `vendor_cusolver` (split; not one mega site) |
+| cuBLAS / cuSOLVER / cuRAND / CUB + `cuLibraryHandle` | `vendor_device_matrix` / `vendor_cusolver` (split; not one mega site) |
 | cuTENSOR / `cuTNPerm_gpu.cu` | `vendor_cutensor` |
 | `src/utils/cutensornet.*`, cuQuantum SVD/QR | `vendor_cuquantum` |
 
@@ -1054,20 +1054,20 @@ test/kernel_backend/...                  # 1:1 mirrors + benchmarks projection
 **Vendor subplane adapters (illustrative; stems under each `vendor_*` dir):**
 
 - `vendor_host_native` / `kernel_host_native` (`ADAPTER`, always built): Non-LAPACK CPU kernels (integer/bool Matmul, algo/random helpers, non-HPTT Movemem), stripped of `Tensor.hpp`.
-- `vendor_openblas` / `kernel_dense_blas` (`ADAPTER`, OpenBLAS only): OpenBLAS **CBLAS Gemm** surface only (`gemm_f64`/`f32`/`c64`/`c128`). Legacy stem name may remain; **must not** include `<mkl.h>` or host LAPACKE decompose entry points.
-- `vendor_openblas` / `kernel_dense_lapack` (`ADAPTER`, OpenBLAS only): OpenBLAS **LAPACKE** dense surface (`Det`, `Gesvd`, `Sdd`/`Svd`, `Eigh`, `Eig`, `Qr`, `InvM`, `Lstsq`, …). **must not** include `<mkl.h>`; **must not** absorb CBLAS Gemm (that stays on `kernel_dense_blas`).
-- `vendor_mkl` / `mkl_gemm_adapt` (+ lapack/batch sites): MKL-only paths including `Gemm_Batch`; **must not** include OpenBLAS headers.
+- `vendor_dense_host` / `kernel_dense_blas` (`ADAPTER`, OpenBLAS only): OpenBLAS **CBLAS Gemm** surface only (`gemm_f64`/`f32`/`c64`/`c128`). Legacy stem name may remain; **must not** include `<mkl.h>` or host LAPACKE decompose entry points.
+- `vendor_dense_host` / `kernel_dense_lapack` (`ADAPTER`, OpenBLAS only): OpenBLAS **LAPACKE** dense surface (`Det`, `Gesvd`, `Sdd`/`Svd`, `Eigh`, `Eig`, `Qr`, `InvM`, `Lstsq`, …). **must not** include `<mkl.h>`; **must not** absorb CBLAS Gemm (that stays on `kernel_dense_blas`).
+- `vendor_host_matrix` / `mkl_gemm_adapt` (+ lapack/batch sites): MKL-only paths including `Gemm_Batch`; **must not** include OpenBLAS headers.
 - `vendor_hptt` / transpose adapter (`USE_HPTT`): HPTT Movemem path.
 - `vendor_arpack` / sparse eigen adapter: `arpack_wrapper.hpp` and helpers.
 - `vendor_cuda_native`: native GPU kernels from `linalg_internal_gpu/` / `utils_internal_gpu/` (`#988`, `#1229`).
-- `vendor_cublas` / `vendor_cusolver`: cuBLAS/cuSOLVER/cuRAND/CUB + persistent handles (`#1144/#1146`).
+- `vendor_device_matrix` / `vendor_cusolver`: cuBLAS/cuSOLVER/cuRAND/CUB + persistent handles (`#1144/#1146`).
 - `vendor_cutensor`: cuTensordot / cuTNPerm (fracture under 800 LOC).
 - `vendor_cuquantum`: cutensornet / cuQuantum SVD/QR on pure IR + Arena device pointers.
 
 ### 10.5 Boundary Connectors / Bindings and plane_law_pack Preview (`@P_kernel_backend`)
 - **Connectors**: `conn_packaging_backend`, `conn_planner_backend`, `conn_memory_backend`, `conn_modeling_backend`.
 - **SSOT bindings**: kernel_backend -> `@P_ssot` for schedules (incl. `VendorKind`), handles, error codes.
-- **plane_law_pack (sections 0-6)**: Whitelists vendor headers **per vendor subplane** (`<cblas.h>`/`lapacke` only under `vendor_openblas`; `<mkl.h>` only under `vendor_mkl`; `<cublas_v2.h>` only under `vendor_cublas`; `<cutensor.h>` only under `vendor_cutensor`; `<cutensornet.h>` only under `vendor_cuquantum`). Bans cross-vendor includes and vendor↔vendor PORT edges. Bans `*_ii` lookup tables and illegal device-side launches (`#1229`); section 4 enforces `#988`, `#1144/#1146`, and `cuda::std::complex<T>` rules; section 5 projects CPU + GPU kernel unit tests and `benchmarks/`.
+- **plane_law_pack (sections 0-6)**: Whitelists vendor headers **per vendor subplane** (`<cblas.h>`/`lapacke` only under `vendor_dense_host`; `<mkl.h>` only under `vendor_host_matrix`; `<cublas_v2.h>` only under `vendor_device_matrix`; `<cutensor.h>` only under `vendor_cutensor`; `<cutensornet.h>` only under `vendor_cuquantum`). Bans cross-vendor includes and vendor↔vendor PORT edges. Bans `*_ii` lookup tables and illegal device-side launches (`#1229`); section 4 enforces `#988`, `#1144/#1146`, and `cuda::std::complex<T>` rules; section 5 projects CPU + GPU kernel unit tests and `benchmarks/`.
 
 ---
 
@@ -1319,7 +1319,7 @@ Every file exceeding Sec. 1.2.5 (`L_max = 800` LOC) in `cytnx_baseline_snapshot`
 - `src/linalg/Arnoldi.cpp` (852 LOC) -> `@P_modeling/krylov_solver_iterate/ArnoldiDriver.cpp` + `@P_kernel_backend/kernel_sparse_eigen`.
 - `src/UniTensor_base.cpp` (831 LOC) -> `@P_modeling/unitensor_identity_state` (serialization and diagram printing extracted to `@P_persistence` / `@P_presentation`).
 - `pybind/linalg_py.cpp` (814 LOC) -> `@P_presentation/binding_linalg_export` (hub + 2 `_topo_linalg_py/` leaves).
-- `include/backend/lapack_wrapper.hpp` (810 LOC) -> `@P_kernel_backend/vendor_openblas` (and MKL-only pieces -> `vendor_mkl`; split into bridge + decomp files per vendor subplane).
+- `include/backend/lapack_wrapper.hpp` (810 LOC) -> `@P_kernel_backend/vendor_dense_host` (and MKL-only pieces -> `vendor_host_matrix`; split into bridge + decomp files per vendor subplane).
 
 ---
 
@@ -1330,7 +1330,7 @@ To demonstrate that this architecture scales cleanly beyond current baseline cap
 1. **Scenario 1 -- Adding Sparse Tensor Formats (CSR / COO / Block-CSR)**:
    - `@P_ssot`: Add `SparseCompressed` variant to `schema_layout_define`.
    - `@P_memory_layout`: Add one new `ADAPTER` site `layout_sparse_compressed` implementing `layout_format_contract`.
-   - `@P_kernel_backend`: Add sparse BLAS/cuSPARSE ops in the matching vendor subplanes (`vendor_openblas` / `vendor_cublas` / future sparse vendor) reporting `supports_sparse_compressed`.
+   - `@P_kernel_backend`: Add sparse BLAS/cuSPARSE ops in the matching vendor subplanes (`vendor_dense_host` / `vendor_device_matrix` / future sparse vendor) reporting `supports_sparse_compressed`.
    - `@P_planner`: Teach `layout_backend_negotiate` when to select `SparseCompressed`.
    - **Zero changes** to `@P_modeling` (`Network`, `UniTensor`, `Bond`, `Symmetry`) or `@P_persistence` metadata layers.
 
@@ -1360,7 +1360,7 @@ A 98k-LOC scientific library cannot be rewritten in a single pass without riskin
 
 - **Gate 0 (Constitutional Bootstrap)**: Draft `proto/root_space_bind.prg` (`SPACE_PRG`, `state = DRAFT`), each top `PLANE_PRG` with embedded `plane_law_pack` sections 0-6, and register `[[planes]]` / `[[cross_plane_connectors]]` / `[[ssot_bindings]]` / `[[root_entry_hubs]]`. `A_draft` MUST NOT set `AUTHORIZED`. Pause for `TIER_0_HUMAN` authorization (Sec. 2.2).
 - **Slice 1 (`@P_packaging` + `@P_ssot`)**: Build isolated per-plane CMake targets + `[[ssot_bindings]]` + `BuildManifest` (+ optional codegen tooling). Verify zero illegal Domain↔Domain includes at compile time.
-- **Slice 2 (First Vertical HPC Slice -- CPU Unlabeled `Matmul` + Arena + `PlanHandle`)**: Stand up minimal `@P_memory_layout` (`Dense` + `WorkspaceArena` + `ArenaLease`), `@P_kernel_backend` control layer + `vendor_host_native` + `vendor_openblas` (stems `kernel_host_native` / `kernel_dense_blas` / `kernel_dense_lapack` under those subplanes), `@P_planner` (1-op micro-plan), and `@P_modeling` (`dtype_promote_resolve` + `array_matrix_multiply`). Verify exact numerical parity against baseline `IntegerMatmul_test`, `DtypePromotion_test`, and `Zero_extent_test` (Matmul-relevant asserts first). **Owned Matmul result surface (Slice-2b strangler):** gtest observes SSOT POD `Dtype` + `LayoutDesc` + `BufferHandle`/`ArenaLease` (bytes owned by `@P_memory_layout`). Do **not** invent a modeling-local `Tensor` class; baseline `Tensor` facade stays `@P_presentation` / later slices. Zero-extent additive identity is **cold** arena materialize + zero-fill (no hot BLAS call). Hot path remains zero per-op DTO/alloc on PlanHandle repeat. Unlabeled LAPACK ops expand via `vendor_openblas/kernel_dense_lapack` plus per-op modeling sites matching the Matmul/Det vertical pattern (not a forced early `array_factor_decompose` hub).
+- **Slice 2 (First Vertical HPC Slice -- CPU Unlabeled `Matmul` + Arena + `PlanHandle`)**: Stand up minimal `@P_memory_layout` (`Dense` + `WorkspaceArena` + `ArenaLease`), `@P_kernel_backend` control layer + `vendor_host_native` + `vendor_dense_host` (stems `kernel_host_native` / `kernel_dense_blas` / `kernel_dense_lapack` under those subplanes), `@P_planner` (1-op micro-plan), and `@P_modeling` (`dtype_promote_resolve` + `array_matrix_multiply`). Verify exact numerical parity against baseline `IntegerMatmul_test`, `DtypePromotion_test`, and `Zero_extent_test` (Matmul-relevant asserts first). **Owned Matmul result surface (Slice-2b strangler):** gtest observes SSOT POD `Dtype` + `LayoutDesc` + `BufferHandle`/`ArenaLease` (bytes owned by `@P_memory_layout`). Do **not** invent a modeling-local `Tensor` class; baseline `Tensor` facade stays `@P_presentation` / later slices. Zero-extent additive identity is **cold** arena materialize + zero-fill (no hot BLAS call). Hot path remains zero per-op DTO/alloc on PlanHandle repeat. Unlabeled LAPACK ops expand via `vendor_dense_host/kernel_dense_lapack` plus per-op modeling sites matching the Matmul/Det vertical pattern (not a forced early `array_factor_decompose` hub).
 - **Slice 3 (Full Unlabeled Array Algebra & Eager Fast-Path)**: Complete `@P_modeling` Layers M1-M2 (including live per-op LAPACK modeling sites and later optional consolidation into `array_factor_decompose`), `@P_memory_layout` `buffer_element_mutate`, and CPU/HPTT/ARPACK adapters. Verify full baseline unlabeled `Tensor`/`linalg`/`algo`/`random`/`stat` gtest parity.
 - **Slice 4 (Physical `UniTensor`, `Network`, Full `@P_planner`, and Arena Reuse Benchmark)**: Complete `@P_modeling` Layers M3-M4, `@P_planner` (`OptimalTreeSolver` + `BlockPacked` MKL `Gemm_Batch` negotiation + Arena liveness), and benchmark DMRG/TDVP/iTEBD sweeps against baseline via `cross-revision-benchmark`.
 - **Slice 5 (`@P_persistence`, `@P_presentation`, and GPU Kernel Families)**: Complete all 6 file codecs, C++ compatibility facade, `<800`-LOC pybind11 bindings, NumPy zero-copy, `PyLinOp`, and CUDA/cuBLAS/cuSOLVER/cuRAND/CUB/cuTENSOR/cuQuantum adapters.

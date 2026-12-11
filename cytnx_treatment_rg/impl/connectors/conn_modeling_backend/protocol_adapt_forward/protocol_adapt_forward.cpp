@@ -1,6 +1,6 @@
 #include "impl/connectors/conn_modeling_backend/protocol_adapt_forward/protocol_adapt_forward.hpp"
 #include "impl/kernel_backend/backend_dispatch_compose/backend_dispatch_compose.hpp"
-#include "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+#include "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 namespace cytnx { namespace conn_modeling_backend {
 ssot::ErrorCode adapt_forward_hot(const ssot::OpRequestSpec& req,
                                   const ssot::ArenaLease& lease,

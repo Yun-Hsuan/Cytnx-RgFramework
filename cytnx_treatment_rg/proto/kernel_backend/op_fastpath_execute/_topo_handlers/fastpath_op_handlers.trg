@@ -5,7 +5,7 @@ rg_ref = "proto/kernel_backend/op_fastpath_execute/_topo_handlers/fastpath_op_ha
 site_id = "fastpath_op_handlers"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:36772c9addafbdd2cc60c0bd68c81d1372ceec0770b5fd6af4c7cbf276ce8c7a"
+source_digest = "sha256:1d4305a0fd9d4e4206bdc423fa774082e86787ee31287688e4ff2da6a6823e71"
 
 [[edges]]
 edge_id = "e001"
@@ -30,7 +30,7 @@ callee_site = "kernel_dense_blas"
 bond_id = "edge_fast_to_blas"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
 target_start_line = 6
 target_end_line = 6
 [[edges]]
@@ -43,7 +43,7 @@ callee_site = "kernel_dense_blas"
 bond_id = "edge_fast_to_blas"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
 target_start_line = 9
 target_end_line = 9
 [[edges]]
@@ -56,7 +56,7 @@ callee_site = "kernel_dense_blas"
 bond_id = "edge_fast_to_blas"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
 target_start_line = 12
 target_end_line = 12
 [[edges]]
@@ -69,7 +69,7 @@ callee_site = "kernel_dense_blas"
 bond_id = "edge_fast_to_blas"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
 target_start_line = 17
 target_end_line = 17
 [[edges]]
@@ -95,7 +95,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 7
 target_end_line = 7
 [[edges]]
@@ -108,7 +108,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 10
 target_end_line = 10
 [[edges]]
@@ -121,7 +121,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 11
 target_end_line = 11
 [[edges]]
@@ -134,7 +134,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 12
 target_end_line = 12
 [[edges]]
@@ -147,7 +147,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 14
 target_end_line = 14
 [[edges]]
@@ -160,7 +160,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 20
 target_end_line = 20
 [[edges]]
@@ -173,7 +173,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 22
 target_end_line = 22
 [[edges]]
@@ -186,7 +186,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 24
 target_end_line = 24
 [[edges]]
@@ -199,7 +199,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 26
 target_end_line = 26
 [[edges]]
@@ -212,7 +212,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 31
 target_end_line = 31
 [[edges]]
@@ -225,7 +225,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 33
 target_end_line = 33
 [[edges]]
@@ -238,7 +238,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 35
 target_end_line = 35
 [[edges]]
@@ -251,7 +251,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 38
 target_end_line = 38
 [[edges]]
@@ -264,7 +264,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 43
 target_end_line = 43
 [[edges]]
@@ -277,7 +277,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 45
 target_end_line = 45
 [[edges]]
@@ -290,7 +290,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 47
 target_end_line = 47
 [[edges]]
@@ -303,7 +303,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 50
 target_end_line = 50
 [[edges]]
@@ -316,7 +316,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 55
 target_end_line = 55
 [[edges]]
@@ -329,7 +329,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 57
 target_end_line = 57
 [[edges]]
@@ -342,7 +342,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 59
 target_end_line = 59
 [[edges]]
@@ -355,7 +355,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 61
 target_end_line = 61
 [[edges]]
@@ -368,7 +368,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 65
 target_end_line = 65
 [[edges]]
@@ -381,7 +381,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 68
 target_end_line = 68
 [[edges]]
@@ -394,7 +394,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 73
 target_end_line = 73
 [[edges]]
@@ -407,7 +407,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 76
 target_end_line = 76
 [[edges]]
@@ -420,7 +420,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 79
 target_end_line = 79
 [[edges]]
@@ -433,7 +433,7 @@ callee_site = "kernel_dense_lapack"
 bond_id = "edge_fast_to_lapack"
 resolution = "explicit"
 mechanism = "direct_call"
-target_file = "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+target_file = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 target_start_line = 83
 target_end_line = 83
 [[edges]]

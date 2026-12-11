@@ -1,4 +1,4 @@
-#include "impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.hpp"
+#include "impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.hpp"
 extern "C" {
 void cblas_dgemm(const int Order, const int TransA, const int TransB,
                  const int M, const int N, const int K, const double alpha,

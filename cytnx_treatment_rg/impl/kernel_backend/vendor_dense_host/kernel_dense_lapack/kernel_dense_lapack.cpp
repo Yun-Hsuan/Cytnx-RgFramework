@@ -1,4 +1,4 @@
-#include "impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.hpp"
+#include "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
 #include <lapacke.h>
 #include <algorithm>
 #include <cmath>
