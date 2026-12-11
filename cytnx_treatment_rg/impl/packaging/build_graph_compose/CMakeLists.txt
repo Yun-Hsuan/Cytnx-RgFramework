@@ -1,4 +1,5 @@
 # Packaging plane build graph (DRAFT Slice-2). Pixi toolchain only.
+# build_graph_compose::root_package
 cmake_minimum_required(VERSION 3.31)
 project(cytnx_treatment_rg LANGUAGES CXX)
 
@@ -27,8 +28,8 @@ target_include_directories(cytnx_memory_layout PUBLIC "${CYTNX_ROOT}")
 target_link_libraries(cytnx_memory_layout PUBLIC cytnx_ssot)
 
 add_library(cytnx_kernel_backend
-  "${CYTNX_ROOT}/impl/kernel_backend/vendor_openblas/kernel_dense_blas/kernel_dense_blas.cpp"
-  "${CYTNX_ROOT}/impl/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack.cpp"
+  "${CYTNX_ROOT}/impl/kernel_backend/vendor_dense_host/kernel_dense_blas/kernel_dense_blas.cpp"
+  "${CYTNX_ROOT}/impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.cpp"
   "${CYTNX_ROOT}/impl/kernel_backend/vendor_host_native/kernel_host_native/kernel_host_native.cpp"
   "${CYTNX_ROOT}/impl/kernel_backend/plan_schedule_bind/plan_schedule_bind.cpp"
   "${CYTNX_ROOT}/impl/kernel_backend/op_fastpath_execute/op_fastpath_execute.cpp"
@@ -130,8 +131,249 @@ target_link_libraries(cytnx_modeling
     cytnx_conn_modeling_backend
 )
 
+add_library(cytnx_conn_presentation_modeling
+  "${CYTNX_ROOT}/impl/connectors/conn_presentation_modeling/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_presentation_modeling PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_presentation_modeling
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_modeling
+)
+
+add_library(cytnx_presentation
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_shell/facade_unitensor_shell.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_shell/_topo_unitensor_core_init/unitensor_core_init.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_shell/_topo_unitensor_state_read/unitensor_state_read.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_shell/_topo_unitensor_state_write/unitensor_state_write.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_layout/facade_unitensor_layout.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linalg_matmul/facade_linalg_matmul.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_access/facade_unitensor_access.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_arith/facade_unitensor_arith.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_convert/facade_unitensor_convert.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linalg_ops/facade_linalg_ops.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linalg_ops/_topo_linalg_product_free/linalg_product_free.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linalg_ops/_topo_linalg_factor_free/linalg_factor_free.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linalg_ops/_topo_linalg_expm_free/linalg_expm_free.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linalg_ops/_topo_linalg_krylov_free/linalg_krylov_free.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_wrap/facade_unitensor_wrap.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_array_factory/facade_array_factory.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_algo_arrange/facade_algo_arrange.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_random_fill/facade_random_fill.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_physics_array/facade_physics_array.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_linop_apply/facade_linop_apply.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_label/facade_unitensor_label.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_store/facade_unitensor_store.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_bond_space/facade_bond_space.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_bond_space/_topo_symmetry_rule_apply/symmetry_rule_apply.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_bond_space/_topo_bond_value_apply/bond_value_apply.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_bond_space/_topo_scalar_value_apply/scalar_value_apply.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_block/facade_unitensor_block.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_contract/facade_unitensor_contract.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_fermion/facade_unitensor_fermion.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_unitensor_factory/facade_unitensor_factory.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_storage_bytes/facade_storage_bytes.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_network_launch/facade_network_launch.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_network_launch/_topo_network_parse_text/network_parse_text.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_network_launch/_topo_network_order_search/network_order_search.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_ncon_launch/facade_ncon_launch.cpp"
+  "${CYTNX_ROOT}/impl/presentation/facade_public_surface/facade_gncon_launch/facade_gncon_launch.cpp"
+)
+target_include_directories(cytnx_presentation PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_presentation
+  PUBLIC cytnx_ssot cytnx_conn_presentation_modeling
+)
+
 enable_testing()
 find_package(GTest REQUIRED)
+
+add_executable(facade_unitensor_shell_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_shell/facade_unitensor_shell_test.cpp"
+)
+target_include_directories(facade_unitensor_shell_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_shell_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_shell_test COMMAND facade_unitensor_shell_test)
+
+add_executable(unitensor_core_init_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_shell/_topo_unitensor_core_init/unitensor_core_init_test.cpp"
+)
+target_include_directories(unitensor_core_init_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_core_init_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_core_init_test COMMAND unitensor_core_init_test)
+
+add_executable(unitensor_state_read_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_shell/_topo_unitensor_state_read/unitensor_state_read_test.cpp"
+)
+target_include_directories(unitensor_state_read_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_state_read_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_state_read_test COMMAND unitensor_state_read_test)
+
+add_executable(unitensor_state_write_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_shell/_topo_unitensor_state_write/unitensor_state_write_test.cpp"
+)
+target_include_directories(unitensor_state_write_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(unitensor_state_write_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME unitensor_state_write_test COMMAND unitensor_state_write_test)
+
+add_executable(facade_unitensor_layout_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_layout/facade_unitensor_layout_test.cpp"
+)
+target_include_directories(facade_unitensor_layout_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_layout_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_layout_test COMMAND facade_unitensor_layout_test)
+
+add_executable(facade_linalg_matmul_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_linalg_matmul/facade_linalg_matmul_test.cpp"
+)
+target_include_directories(facade_linalg_matmul_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_linalg_matmul_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_linalg_matmul_test COMMAND facade_linalg_matmul_test)
+
+add_executable(facade_unitensor_access_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_access/facade_unitensor_access_test.cpp"
+)
+target_include_directories(facade_unitensor_access_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_access_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_access_test COMMAND facade_unitensor_access_test)
+
+add_executable(facade_unitensor_arith_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_arith/facade_unitensor_arith_test.cpp"
+)
+target_include_directories(facade_unitensor_arith_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_arith_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_arith_test COMMAND facade_unitensor_arith_test)
+
+add_executable(facade_unitensor_convert_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_convert/facade_unitensor_convert_test.cpp"
+)
+target_include_directories(facade_unitensor_convert_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_convert_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_convert_test COMMAND facade_unitensor_convert_test)
+
+add_executable(facade_linop_apply_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_linop_apply/facade_linop_apply_test.cpp"
+)
+target_include_directories(facade_linop_apply_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_linop_apply_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_linop_apply_test COMMAND facade_linop_apply_test)
+
+add_executable(facade_later_groups_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_linalg_ops/facade_linalg_ops_test.cpp"
+)
+target_include_directories(facade_later_groups_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_later_groups_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_later_groups_test COMMAND facade_later_groups_test)
+
+add_executable(facade_gncon_launch_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_gncon_launch/facade_gncon_launch_test.cpp"
+)
+target_include_directories(facade_gncon_launch_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_gncon_launch_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_gncon_launch_test COMMAND facade_gncon_launch_test)
+
+add_executable(facade_network_launch_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_network_launch/facade_network_launch_test.cpp"
+)
+target_include_directories(facade_network_launch_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_network_launch_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_network_launch_test COMMAND facade_network_launch_test)
+
+add_executable(network_parse_text_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_network_launch/_topo_network_parse_text/network_parse_text_test.cpp"
+)
+target_include_directories(network_parse_text_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(network_parse_text_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME network_parse_text_test COMMAND network_parse_text_test)
+
+add_executable(network_order_search_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_network_launch/_topo_network_order_search/network_order_search_test.cpp"
+)
+target_include_directories(network_order_search_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(network_order_search_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME network_order_search_test COMMAND network_order_search_test)
+
+add_executable(facade_ncon_launch_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_ncon_launch/facade_ncon_launch_test.cpp"
+)
+target_include_directories(facade_ncon_launch_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_ncon_launch_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_ncon_launch_test COMMAND facade_ncon_launch_test)
+
+add_executable(facade_storage_bytes_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_storage_bytes/facade_storage_bytes_test.cpp"
+)
+target_include_directories(facade_storage_bytes_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_storage_bytes_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_storage_bytes_test COMMAND facade_storage_bytes_test)
+
+add_executable(facade_bond_space_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_bond_space/facade_bond_space_test.cpp"
+)
+target_include_directories(facade_bond_space_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_bond_space_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_bond_space_test COMMAND facade_bond_space_test)
+
+add_executable(symmetry_rule_apply_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_bond_space/_topo_symmetry_rule_apply/symmetry_rule_apply_test.cpp"
+)
+target_include_directories(symmetry_rule_apply_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(symmetry_rule_apply_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME symmetry_rule_apply_test COMMAND symmetry_rule_apply_test)
+
+add_executable(bond_value_apply_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_bond_space/_topo_bond_value_apply/bond_value_apply_test.cpp"
+)
+target_include_directories(bond_value_apply_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(bond_value_apply_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME bond_value_apply_test COMMAND bond_value_apply_test)
+
+add_executable(scalar_value_apply_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_bond_space/_topo_scalar_value_apply/scalar_value_apply_test.cpp"
+)
+target_include_directories(scalar_value_apply_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(scalar_value_apply_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME scalar_value_apply_test COMMAND scalar_value_apply_test)
+
+add_executable(facade_unitensor_label_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_label/facade_unitensor_label_test.cpp"
+)
+target_include_directories(facade_unitensor_label_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_label_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_label_test COMMAND facade_unitensor_label_test)
+
+add_executable(facade_unitensor_block_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_block/facade_unitensor_block_test.cpp"
+)
+target_include_directories(facade_unitensor_block_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_block_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_block_test COMMAND facade_unitensor_block_test)
+
+add_executable(facade_unitensor_contract_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_contract/facade_unitensor_contract_test.cpp"
+)
+target_include_directories(facade_unitensor_contract_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_contract_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_contract_test COMMAND facade_unitensor_contract_test)
+
+add_executable(facade_unitensor_fermion_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_fermion/facade_unitensor_fermion_test.cpp"
+)
+target_include_directories(facade_unitensor_fermion_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_fermion_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_fermion_test COMMAND facade_unitensor_fermion_test)
+
+add_executable(facade_unitensor_store_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_store/facade_unitensor_store_test.cpp"
+)
+target_include_directories(facade_unitensor_store_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_store_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_store_test COMMAND facade_unitensor_store_test)
+
+add_executable(facade_unitensor_factory_test
+  "${CYTNX_ROOT}/test/presentation/facade_public_surface/facade_unitensor_factory/facade_unitensor_factory_test.cpp"
+)
+target_include_directories(facade_unitensor_factory_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(facade_unitensor_factory_test PRIVATE cytnx_presentation GTest::gtest GTest::gtest_main)
+add_test(NAME facade_unitensor_factory_test COMMAND facade_unitensor_factory_test)
 add_executable(array_matrix_multiply_test
   "${CYTNX_ROOT}/test/modeling/array_matrix_multiply/array_matrix_multiply_test.cpp"
 )
@@ -174,8 +416,36 @@ target_include_directories(array_diag_operate_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(array_diag_operate_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
 add_test(NAME array_diag_operate_test COMMAND array_diag_operate_test)
 
+add_executable(layout_dense_contiguous_test
+  "${CYTNX_ROOT}/test/memory_layout/layout_dense_contiguous/layout_dense_contiguous_test.cpp"
+)
+target_include_directories(layout_dense_contiguous_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(layout_dense_contiguous_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME layout_dense_contiguous_test COMMAND layout_dense_contiguous_test)
+
+add_executable(protocol_adapt_forward_presentation_test
+  "${CYTNX_ROOT}/test/connectors/conn_presentation_modeling/protocol_adapt_forward/protocol_adapt_forward_test.cpp"
+)
+target_include_directories(protocol_adapt_forward_presentation_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(protocol_adapt_forward_presentation_test PRIVATE cytnx_conn_presentation_modeling GTest::gtest GTest::gtest_main)
+add_test(NAME protocol_adapt_forward_presentation_test COMMAND protocol_adapt_forward_presentation_test)
+
+add_executable(protocol_adapt_reverse_presentation_test
+  "${CYTNX_ROOT}/test/connectors/conn_presentation_modeling/protocol_adapt_reverse/protocol_adapt_reverse_test.cpp"
+)
+target_include_directories(protocol_adapt_reverse_presentation_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(protocol_adapt_reverse_presentation_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME protocol_adapt_reverse_presentation_test COMMAND protocol_adapt_reverse_presentation_test)
+
+add_executable(protocol_schema_define_presentation_test
+  "${CYTNX_ROOT}/test/connectors/conn_presentation_modeling/protocol_schema_define/protocol_schema_define_test.cpp"
+)
+target_include_directories(protocol_schema_define_presentation_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(protocol_schema_define_presentation_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
+add_test(NAME protocol_schema_define_presentation_test COMMAND protocol_schema_define_presentation_test)
+
 add_executable(kernel_dense_lapack_test
-  "${CYTNX_ROOT}/test/kernel_backend/vendor_openblas/kernel_dense_lapack/kernel_dense_lapack_test.cpp"
+  "${CYTNX_ROOT}/test/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack_test.cpp"
 )
 target_include_directories(kernel_dense_lapack_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(kernel_dense_lapack_test PRIVATE cytnx_kernel_backend GTest::gtest GTest::gtest_main)
@@ -393,6 +663,17 @@ target_link_libraries(unitensor_integration_gates_test PRIVATE
   GTest::gtest_main
 )
 add_test(NAME unitensor_integration_gates_test COMMAND unitensor_integration_gates_test)
+
+add_executable(itebd_dense_tfim_test
+  "${CYTNX_ROOT}/test/e2e/itebd_dense_tfim_test.cpp"
+)
+target_include_directories(itebd_dense_tfim_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(itebd_dense_tfim_test PRIVATE
+  cytnx_presentation
+  GTest::gtest
+  GTest::gtest_main
+)
+add_test(NAME itebd_dense_tfim_test COMMAND itebd_dense_tfim_test)
 
 # O2a: modeling sources must not include Domain paths or non-endpoint connectors.
 file(GLOB_RECURSE CYTNX_MODELING_SOURCES

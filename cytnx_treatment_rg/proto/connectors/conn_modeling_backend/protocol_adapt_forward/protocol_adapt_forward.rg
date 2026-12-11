@@ -25,6 +25,12 @@ bond_id = "conn_modeling_backend"
 reason = "Mediator reaches @P_kernel_backend dispatch_execute inside .cpp only."
 
 [[allowed_imports]]
+target = "impl/kernel_backend/vendor_dense_host/kernel_dense_lapack/kernel_dense_lapack.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_modeling_backend"
+reason = "Mediator reaches dense-host stev_f64 inside .cpp only."
+
+[[allowed_imports]]
 target = "impl/ssot/schema_network_define/schema_network_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_conn_modeling_backend_ssot"
@@ -47,6 +53,15 @@ symbol = "conn_modeling_backend::adapt_forward_hot"
 inputs = ["OpRequestSpec", "ArenaLease", "KernelScheduleSpec"]
 outputs = ["ErrorCode"]
 intent = "Hot adapt: forward cold schedule VendorKind to kernel dispatch_execute."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "conn_modeling_backend::stev_tridiag_f64"
+inputs = ["diag", "sub", "k", "z", "want_vec"]
+outputs = ["ErrorCode"]
+intent = "Forward a tridiagonal eigenproblem to kernel stev_f64."
 requires = []
 ensures = []
 invariant = []
