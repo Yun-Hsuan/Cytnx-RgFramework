@@ -1390,6 +1390,14 @@ Before drafting `proto/root_space_bind.prg` and plane_law_pack sections 0-6, ple
 7. **Connector cardinality**: Confirm 11 Domain↔Domain Connector Planes + SSOT bindings set in Sec. 12.
 8. **Site stress-test counts**: Confirm 10/11/14/27/8/14/14/9 Domain/SSOT site cardinalities plus minimal connector site census.
 
+### Living addenda (implementation continuity)
+
+Phase A Meta/Layout/negotiate/Arena efficiency and Phase B1 thin-UniTensor
+geometry-via-control-plane are tracked in:
+`docs/refactoring/addendum_phase_ab_geometry_control_plane_v1.md`.
+That addendum does not derogate Sec 7.4 / Sec 10 vendor topology; it records
+enforcement choices (thin operate sites; hand-rolled Movemem under
+vendor_host_native; HPTT deferred).
 
 ---
 
