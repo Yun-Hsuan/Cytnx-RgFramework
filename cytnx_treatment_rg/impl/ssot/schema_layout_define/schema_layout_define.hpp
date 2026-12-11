@@ -42,6 +42,13 @@ inline std::uint64_t dtype_nbytes(Dtype d) {
       return 8;
     case Dtype::Complex128:
       return 16;
+    case Dtype::Uint64:
+      return 8;
+    case Dtype::Uint32:
+      return 4;
+    case Dtype::Int16:
+    case Dtype::Uint16:
+      return 2;
   }
   return 0;
 }

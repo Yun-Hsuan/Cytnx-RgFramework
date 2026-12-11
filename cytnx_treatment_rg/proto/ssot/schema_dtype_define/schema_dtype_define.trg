@@ -5,6 +5,6 @@ rg_ref = "proto/ssot/schema_dtype_define/schema_dtype_define.rg"
 site_id = "schema_dtype_define"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:31627f036e7edb5c72fb4dd1c820f23298540c03420f3f9e9536b8102e7fbc91"
+source_digest = "sha256:c842f4eb16ef58b4ed354eae3990f8c0b685463b9a62e0ed332c58416d5e2f17"
 
 [[edges]]
