@@ -1,5 +1,6 @@
 #include "impl/presentation/facade_public_surface/facade_unitensor_shell/facade_unitensor_shell.hpp"
 #include "impl/presentation/facade_public_surface/facade_unitensor_shell/facade_unitensor_state.hpp"
+#include "impl/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward.hpp"
 #include <cstring>
 #include <string>
 #include <vector>
@@ -109,9 +110,10 @@ void build_block_sectors(UniTensor::State& st) {
       identity_layout(sector.layout, {deg});
       const std::uint64_t width = ssot::dtype_nbytes(st.dtype);
       sector.nbytes = deg * width;
-      auto buf = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(sector.nbytes), 0);
-      sector.keep = buf;
-      sector.data = buf->empty() ? nullptr : buf->data();
+      auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(sector.nbytes, true);
+      if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+      sector.keep = _arena_alloc.keep_alive;
+      sector.data = (sector.nbytes == 0) ? nullptr : _arena_alloc.lease.data;
       sector.signflip = false;
       st.sectors.push_back(sector);
     }
@@ -125,9 +127,10 @@ void build_block_sectors(UniTensor::State& st) {
       identity_layout(sector.layout, {deg});
       const std::uint64_t width = ssot::dtype_nbytes(st.dtype);
       sector.nbytes = deg * width;
-      auto buf = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(sector.nbytes), 0);
-      sector.keep = buf;
-      sector.data = buf->empty() ? nullptr : buf->data();
+      auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(sector.nbytes, true);
+      if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+      sector.keep = _arena_alloc.keep_alive;
+      sector.data = (sector.nbytes == 0) ? nullptr : _arena_alloc.lease.data;
       sector.signflip = false;
       st.sectors.push_back(sector);
     }
@@ -144,9 +147,10 @@ void build_block_sectors(UniTensor::State& st) {
       identity_layout(sector.layout, {deg});
       const std::uint64_t width = ssot::dtype_nbytes(st.dtype);
       sector.nbytes = deg * width;
-      auto buf = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(sector.nbytes), 0);
-      sector.keep = buf;
-      sector.data = buf->empty() ? nullptr : buf->data();
+      auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(sector.nbytes, true);
+      if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+      sector.keep = _arena_alloc.keep_alive;
+      sector.data = (sector.nbytes == 0) ? nullptr : _arena_alloc.lease.data;
       st.sectors.push_back(sector);
       i = j;
     }
@@ -180,12 +184,14 @@ void build_fermion_sectors(UniTensor::State& st) {
       sector.qnums = {a, b};
       identity_layout(sector.layout, {});
       sector.nbytes = ssot::dtype_nbytes(st.dtype);
-      auto buf = std::make_shared<std::vector<double>>(1, 0.0);
-      if (a == 0 && b == 0) (*buf)[0] = 2.0;
-      if (a == 1 && b == 0) (*buf)[0] = 3.0;
-      sector.keep = buf;
-      sector.data = buf->data();
-      sector.value = (*buf)[0];
+      auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(sizeof(double), true);
+      if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+      auto* dptr = static_cast<double*>(_arena_alloc.lease.data);
+      if (a == 0 && b == 0) dptr[0] = 2.0;
+      if (a == 1 && b == 0) dptr[0] = 3.0;
+      sector.keep = _arena_alloc.keep_alive;
+      sector.data = dptr;
+      sector.value = dptr[0];
       sector.signflip = false;
       st.sectors.push_back(sector);
     }
@@ -254,13 +260,10 @@ void UniTensor::init(const std::vector<std::uint64_t>& shape, ssot::Dtype dtype,
 
   const std::uint64_t nelem = element_count(state_->layout);
   state_->nbytes = nelem * width;
-  auto buf = std::make_shared<std::vector<std::uint8_t>>(
-      static_cast<std::size_t>(state_->nbytes));
-  if (init_zero && state_->nbytes > 0) {
-    std::memset(buf->data(), 0, static_cast<std::size_t>(state_->nbytes));
-  }
-  state_->keep = buf;
-  state_->data = buf->empty() ? nullptr : buf->data();
+  auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(state_->nbytes, init_zero);
+  if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+  state_->keep = _arena_alloc.keep_alive;
+  state_->data = (state_->nbytes == 0) ? nullptr : _arena_alloc.lease.data;
   sync_meta();
 }
 
@@ -613,20 +616,21 @@ UniTensor UniTensor::clone() const {
   require_init();
   UniTensor out;
   out.state_ = std::make_shared<State>(*state_);
-  auto buf = std::make_shared<std::vector<std::uint8_t>>(
-      static_cast<std::size_t>(state_->nbytes));
-  if (state_->nbytes > 0 && state_->data != nullptr) {
-    std::memcpy(buf->data(), state_->data, static_cast<std::size_t>(state_->nbytes));
+  auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(state_->nbytes, false);
+  if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+  if (state_->nbytes > 0 && state_->data != nullptr && _arena_alloc.lease.data != nullptr) {
+    std::memcpy(_arena_alloc.lease.data, state_->data, static_cast<std::size_t>(state_->nbytes));
   }
-  out.state_->keep = buf;
-  out.state_->data = buf->empty() ? nullptr : buf->data();
+  out.state_->keep = _arena_alloc.keep_alive;
+  out.state_->data = (state_->nbytes == 0) ? nullptr : _arena_alloc.lease.data;
   for (UniTensorSector& sector : out.state_->sectors) {
-    auto sb = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(sector.nbytes));
-    if (sector.nbytes > 0 && sector.data != nullptr) {
-      std::memcpy(sb->data(), sector.data, static_cast<std::size_t>(sector.nbytes));
+    auto _salloc = cytnx::conn_presentation_memory::allocate_bytes(sector.nbytes, false);
+    if (_salloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+    if (sector.nbytes > 0 && sector.data != nullptr && _salloc.lease.data != nullptr) {
+      std::memcpy(_salloc.lease.data, sector.data, static_cast<std::size_t>(sector.nbytes));
     }
-    sector.keep = sb;
-    sector.data = sb->empty() ? nullptr : sb->data();
+    sector.keep = _salloc.keep_alive;
+    sector.data = (sector.nbytes == 0) ? nullptr : _salloc.lease.data;
   }
   return out;
 }

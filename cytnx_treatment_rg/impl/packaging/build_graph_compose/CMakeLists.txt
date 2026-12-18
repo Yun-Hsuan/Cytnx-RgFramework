@@ -131,6 +131,15 @@ target_link_libraries(cytnx_modeling
     cytnx_conn_modeling_backend
 )
 
+add_library(cytnx_conn_presentation_memory
+  "${CYTNX_ROOT}/impl/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward.cpp"
+)
+target_include_directories(cytnx_conn_presentation_memory PUBLIC "${CYTNX_ROOT}")
+target_link_libraries(cytnx_conn_presentation_memory
+  PUBLIC cytnx_ssot
+  PRIVATE cytnx_memory_layout
+)
+
 add_library(cytnx_conn_presentation_modeling
   "${CYTNX_ROOT}/impl/connectors/conn_presentation_modeling/protocol_adapt_forward/protocol_adapt_forward.cpp"
 )
@@ -180,7 +189,7 @@ add_library(cytnx_presentation
 )
 target_include_directories(cytnx_presentation PUBLIC "${CYTNX_ROOT}")
 target_link_libraries(cytnx_presentation
-  PUBLIC cytnx_ssot cytnx_conn_presentation_modeling
+  PUBLIC cytnx_ssot cytnx_conn_presentation_modeling cytnx_conn_presentation_memory
 )
 
 enable_testing()
@@ -422,6 +431,13 @@ add_executable(layout_dense_contiguous_test
 target_include_directories(layout_dense_contiguous_test PRIVATE "${CYTNX_ROOT}")
 target_link_libraries(layout_dense_contiguous_test PRIVATE cytnx_ssot GTest::gtest GTest::gtest_main)
 add_test(NAME layout_dense_contiguous_test COMMAND layout_dense_contiguous_test)
+
+add_executable(protocol_adapt_forward_presentation_memory_test
+  "${CYTNX_ROOT}/test/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward_test.cpp"
+)
+target_include_directories(protocol_adapt_forward_presentation_memory_test PRIVATE "${CYTNX_ROOT}")
+target_link_libraries(protocol_adapt_forward_presentation_memory_test PRIVATE cytnx_conn_presentation_memory GTest::gtest GTest::gtest_main)
+add_test(NAME protocol_adapt_forward_presentation_memory_test COMMAND protocol_adapt_forward_presentation_memory_test)
 
 add_executable(protocol_adapt_forward_presentation_test
   "${CYTNX_ROOT}/test/connectors/conn_presentation_modeling/protocol_adapt_forward/protocol_adapt_forward_test.cpp"

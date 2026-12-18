@@ -4,6 +4,7 @@
 #include <iostream>
 #include <type_traits>
 #include <vector>
+#include "impl/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 
@@ -150,10 +151,10 @@ void allocate(Storage::Impl& impl, std::uint64_t count, ssot::Dtype dtype, int d
   impl.count = count;
   impl.held.reset();
   const std::uint64_t nbytes = count * ssot::dtype_nbytes(dtype);
-  auto buf = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(nbytes));
-  if (init_zero && nbytes > 0) std::memset(buf->data(), 0, static_cast<std::size_t>(nbytes));
-  impl.keep = buf;
-  impl.bytes = buf->empty() ? nullptr : buf->data();
+  auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(nbytes, init_zero);
+  if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+  impl.keep = _arena_alloc.keep_alive;
+  impl.bytes = (nbytes == 0) ? nullptr : _arena_alloc.lease.data;
 }
 
 }  // namespace
@@ -297,12 +298,13 @@ void Storage::resize(std::uint64_t newsize) {
   const int device = impl_->device;
   const std::uint64_t width = ssot::dtype_nbytes(dtype);
   const std::uint64_t keep_n = newsize < impl_->count ? newsize : impl_->count;
-  auto buf = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(newsize * width), 0);
-  if (keep_n > 0 && impl_->bytes != nullptr) {
-    std::memcpy(buf->data(), impl_->bytes, static_cast<std::size_t>(keep_n * width));
+  auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(newsize * width, true);
+  if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+  if (keep_n > 0 && impl_->bytes != nullptr && _arena_alloc.lease.data != nullptr) {
+    std::memcpy(_arena_alloc.lease.data, impl_->bytes, static_cast<std::size_t>(keep_n * width));
   }
-  impl_->keep = buf;
-  impl_->bytes = buf->empty() ? nullptr : buf->data();
+  impl_->keep = _arena_alloc.keep_alive;
+  impl_->bytes = (newsize * width == 0) ? nullptr : _arena_alloc.lease.data;
   impl_->count = newsize;
   impl_->device = device;
 }

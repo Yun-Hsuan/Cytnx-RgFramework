@@ -3,6 +3,7 @@
 #include "impl/ssot/schema_dtype_define/schema_dtype_define.hpp"
 #include <cstdint>
 #include <vector>
+#include "impl/connectors/conn_modeling_planner/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 namespace modeling {
@@ -27,7 +28,11 @@ KronOwnedResult kron_owned(const ssot::OpRequestSpec& req) {
   const std::uint64_t bc = req.layout_b.dims[1];
   const std::uint64_t orows = ar * br;
   const std::uint64_t ocols = ac * bc;
-  auto buf = std::make_shared<std::vector<double>>(static_cast<std::size_t>(orows * ocols), 0.0);
+  const std::uint64_t nbytes = orows * ocols * sizeof(double);
+  ssot::ArenaLease lease{};
+  out.code = conn_modeling_planner::allocate_owned(nbytes, true, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  auto* outp = static_cast<double*>(lease.data);
   const double* A = static_cast<const double*>(req.a);
   const double* B = static_cast<const double*>(req.b);
   for (std::uint64_t i = 0; i < ar; ++i) {
@@ -38,15 +43,14 @@ KronOwnedResult kron_owned(const ssot::OpRequestSpec& req) {
           const double bval = B[k * bc + l];
           const std::uint64_t rr = i * br + k;
           const std::uint64_t cc = j * bc + l;
-          (*buf)[static_cast<std::size_t>(rr * ocols + cc)] = aval * bval;
+          outp[static_cast<std::size_t>(rr * ocols + cc)] = aval * bval;
         }
       }
     }
   }
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout = ssot::contiguous_rank2(orows, ocols);
-  out.view.buffer = ssot::BufferHandle{0, buf->data(), orows * ocols * sizeof(double)};
-  out.keep_alive = buf;
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nbytes};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }

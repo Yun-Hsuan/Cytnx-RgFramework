@@ -5,7 +5,7 @@ rg_ref = "proto/presentation/facade_public_surface/facade_unitensor_shell/_topo_
 site_id = "unitensor_state_write"
 law_rank = 0
 lang = "cpp"
-source_digest = "sha256:995f5c43574531319e082119d8369365b733fa085c642e24400ad606caa7a8c4"
+source_digest = "sha256:4d303ac9fb88427849b752bffe2a922a2cde0406a1d465496252153ffbe9bb47"
 
 [[edges]]
 edge_id = "e001"

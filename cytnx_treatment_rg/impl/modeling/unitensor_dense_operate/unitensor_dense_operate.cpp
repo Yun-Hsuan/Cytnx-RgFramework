@@ -85,27 +85,30 @@ bool require_f64_buffer(const ssot::TensorMeta& m, const void* data,
 DenseOwnedResult own_copy(const ssot::TensorMeta& meta, const void* data,
                           std::uint64_t nbytes) {
   DenseOwnedResult out{};
-  auto buf = std::make_shared<std::vector<double>>(nbytes / sizeof(double));
-  if (nbytes > 0) std::memcpy(buf->data(), data, nbytes);
-  out.keep_alive = buf;
+  ssot::ArenaLease lease{};
+  out.code = conn_modeling_planner::allocate_owned(nbytes, false, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  if (nbytes > 0 && data != nullptr && lease.data != nullptr) {
+    std::memcpy(lease.data, data, static_cast<std::size_t>(nbytes));
+  }
   out.meta = meta;
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout = layout_from_meta(meta);
-  out.view.buffer =
-      ssot::BufferHandle{0, buf->data(), static_cast<std::uint64_t>(nbytes)};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nbytes};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }
 
 DenseOwnedResult own_alloc(const ssot::TensorMeta& meta, std::uint64_t nelem) {
   DenseOwnedResult out{};
-  auto buf = std::make_shared<std::vector<double>>(nelem, 0.0);
   const std::uint64_t nbytes = nelem * sizeof(double);
-  out.keep_alive = buf;
+  ssot::ArenaLease lease{};
+  out.code = conn_modeling_planner::allocate_owned(nbytes, true, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
   out.meta = meta;
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout = layout_from_meta(meta);
-  out.view.buffer = ssot::BufferHandle{0, buf->data(), nbytes};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nbytes};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }
@@ -197,13 +200,15 @@ DenseOwnedResult permute_owned(const ssot::TensorMeta& in_meta, const void* data
     view_layout.invmapper[axes[i]] = i;
   }
 
-  auto buf = std::make_shared<std::vector<double>>(nelem);
-  if (nbytes > 0) std::memcpy(buf->data(), data, nbytes);
-  out.keep_alive = buf;
+  ssot::ArenaLease lease{};
+  out.code = conn_modeling_planner::allocate_owned(nbytes, false, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  if (nbytes > 0 && data != nullptr && lease.data != nullptr) {
+    std::memcpy(lease.data, data, static_cast<std::size_t>(nbytes));
+  }
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout = view_layout;
-  out.view.buffer =
-      ssot::BufferHandle{0, buf->data(), static_cast<std::uint64_t>(nbytes)};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, static_cast<std::uint64_t>(nbytes)};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }

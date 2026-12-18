@@ -5,7 +5,7 @@
 #include <cstdint>
 namespace cytnx { namespace modeling {
 namespace {
-struct Hold { std::shared_ptr<void> cold; std::vector<std::uint8_t> sbuf; };
+struct Hold { std::shared_ptr<void> cold; std::uint8_t* sbuf = nullptr; };
 std::size_t ssize(ssot::Dtype dt) {
   return (dt == ssot::Dtype::Float32 || dt == ssot::Dtype::Complex64) ? 4 : 8;
 }
@@ -38,19 +38,20 @@ LstsqOwnedResult lstsq_owned(const ssot::OpRequestSpec& req_in) {
   if (out.code != ssot::ErrorCode::Ok) return out;
   auto hold = std::make_shared<Hold>();
   hold->cold = out.keep_alive;
-  hold->sbuf.resize(k * ssize(req.dtype_a));
+  hold->sbuf = static_cast<std::uint8_t*>(conn_modeling_planner::acquire_scratch(hold->cold, k * ssize(req.dtype_a)));
+  if (hold->sbuf == nullptr && (k * ssize(req.dtype_a)) > 0) { out.code = ssot::ErrorCode::Internal; return out; }
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Lstsq;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = req.dtype_a;
-  cold.schedule.decomp.s = hold->sbuf.data();
+  cold.schedule.decomp.s = hold->sbuf;
   out.x = ssot::DenseBufferView{req.dtype_a, cold.req.layout_out,
     ssot::BufferHandle{cold.lease.id, cold.lease.data, cold.lease.nbytes}};
   out.s = ssot::DenseBufferView{
     (req.dtype_a == ssot::Dtype::Float32 || req.dtype_a == ssot::Dtype::Complex64)
       ? ssot::Dtype::Float32 : ssot::Dtype::Float64,
     ssot::contiguous_rank2(1, k),
-    ssot::BufferHandle{0, hold->sbuf.data(), hold->sbuf.size()}};
+    ssot::BufferHandle{cold.lease.id, hold->sbuf, k * ssize(req.dtype_a)}};
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);
   return out;
 }

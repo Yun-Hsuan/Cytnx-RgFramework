@@ -4,6 +4,7 @@
 #include "impl/modeling/array_sv_truncate/array_sv_truncate.hpp"
 #include "impl/ssot/schema_network_define/schema_network_define.hpp"
 #include <vector>
+#include "impl/connectors/conn_modeling_planner/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 namespace modeling {
@@ -127,15 +128,21 @@ DecomposeSvdResult svd_truncate_owned_ut(const ssot::TensorMeta& in,
 
   struct Hold {
     std::shared_ptr<void> parent;
-    std::vector<double> buf;
+    std::shared_ptr<void> arena;
   };
   auto hold = std::make_shared<Hold>();
   hold->parent = full.keep_alive;
-  hold->buf.resize(static_cast<std::size_t>(m * kept + kept + kept * n));
+  ssot::ArenaLease lease{};
+  const std::uint64_t alloc_nbytes = (m * kept + kept + kept * n) * sizeof(double);
+  {
+    const ssot::ErrorCode aec =
+        conn_modeling_planner::allocate_owned(alloc_nbytes, false, &lease, &hold->arena);
+    if (aec != ssot::ErrorCode::Ok) return svd_fail(aec);
+  }
 
   const auto* u_src = static_cast<const double*>(full.u.buffer.data);
   const auto* vt_src = static_cast<const double*>(full.vt.buffer.data);
-  double* u_dst = hold->buf.data();
+  double* u_dst = static_cast<double*>(lease.data);
   double* s_dst = u_dst + static_cast<std::size_t>(m * kept);
   double* vt_dst = s_dst + static_cast<std::size_t>(kept);
 
@@ -160,13 +167,13 @@ DecomposeSvdResult svd_truncate_owned_ut(const ssot::TensorMeta& in,
   out.vt_meta = meta_matrix(kept, n);
   out.u = ssot::DenseBufferView{
       ssot::Dtype::Float64, ssot::contiguous_rank2(m, kept),
-      ssot::BufferHandle{0, u_dst, m * kept * sizeof(double)}};
+      ssot::BufferHandle{lease.id, u_dst, m * kept * sizeof(double)}};
   out.s = ssot::DenseBufferView{
       ssot::Dtype::Float64, ssot::contiguous_rank2(1, kept),
-      ssot::BufferHandle{0, s_dst, kept * sizeof(double)}};
+      ssot::BufferHandle{lease.id, s_dst, kept * sizeof(double)}};
   out.vt = ssot::DenseBufferView{
       ssot::Dtype::Float64, ssot::contiguous_rank2(kept, n),
-      ssot::BufferHandle{0, vt_dst, kept * n * sizeof(double)}};
+      ssot::BufferHandle{lease.id, vt_dst, kept * n * sizeof(double)}};
   return out;
 }
 

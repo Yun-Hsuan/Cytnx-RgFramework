@@ -108,6 +108,13 @@ source_kind = "EXTERNAL"
 bond_id = "NONE"
 reason = "Standard library header."
 
+
+[[allowed_imports]]
+target = "impl/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward.hpp"
+source_kind = "CROSS_PLANE_CONNECTOR"
+bond_id = "conn_presentation_memory"
+reason = "Allocate owned ArenaLease bytes; never import impl/memory_layout."
+
 [[interfaces]]
 symbol = "cytnx::Storage"
 inputs = ["size", "dtype", "device", "init_zero"]

@@ -4,7 +4,7 @@
 #include <cstdint>
 namespace cytnx { namespace modeling {
 namespace {
-struct Hold { std::shared_ptr<void> cold; std::vector<std::uint8_t> buf; };
+struct Hold { std::shared_ptr<void> cold; std::uint8_t* buf = nullptr; };
 std::size_t esize(ssot::Dtype dt) { return ssot::dtype_nbytes(dt); }
 std::size_t wsize(ssot::Dtype dt) {
   return (dt == ssot::Dtype::Float32 || dt == ssot::Dtype::Complex64) ? 4 : 8;
@@ -35,22 +35,23 @@ EighOwnedResult eigh_owned(const ssot::OpRequestSpec& req_in, bool compute_v) {
   hold->cold = out.keep_alive;
   const std::size_t ew = wsize(req.dtype_a);
   const std::size_t ev = esize(req.dtype_a);
-  hold->buf.resize(n * ew + (compute_v ? n * n * ev : 0));
+  hold->buf = static_cast<std::uint8_t*>(conn_modeling_planner::acquire_scratch(hold->cold, n * ew + (compute_v ? n * n * ev : 0)));
+  if (hold->buf == nullptr && (n * ew + (compute_v ? n * n * ev : 0)) > 0) { out.code = ssot::ErrorCode::Internal; return out; }
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Eigh;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = req.dtype_a;
   cold.schedule.compute_uv = compute_v;
-  cold.schedule.decomp.w = hold->buf.data();
-  cold.schedule.decomp.u = compute_v ? hold->buf.data() + n * ew : nullptr;
+  cold.schedule.decomp.w = hold->buf;
+  cold.schedule.decomp.u = compute_v ? hold->buf + n * ew : nullptr;
   out.w = ssot::DenseBufferView{
     (req.dtype_a == ssot::Dtype::Float32 || req.dtype_a == ssot::Dtype::Complex64)
       ? ssot::Dtype::Float32 : ssot::Dtype::Float64,
     ssot::contiguous_rank2(1, n),
-    ssot::BufferHandle{0, cold.schedule.decomp.w, n * ew}};
+    ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.w, n * ew}};
   if (compute_v) {
     out.v = ssot::DenseBufferView{req.dtype_a, ssot::contiguous_rank2(n, n),
-      ssot::BufferHandle{0, cold.schedule.decomp.u, n * n * ev}};
+      ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.u, n * n * ev}};
   }
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);
   return out;

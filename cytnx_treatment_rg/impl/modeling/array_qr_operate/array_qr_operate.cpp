@@ -7,7 +7,7 @@ namespace cytnx { namespace modeling {
 namespace {
 struct Hold {
   std::shared_ptr<void> cold;
-  std::vector<std::uint8_t> extra;
+  std::uint8_t* extra = nullptr;
 };
 std::size_t nbytes(ssot::Dtype dt) { return ssot::dtype_nbytes(dt); }
 }  // namespace
@@ -41,12 +41,13 @@ QrOwnedResult qr_owned(const ssot::OpRequestSpec& req_in) {
   if (out.code != ssot::ErrorCode::Ok) return out;
   auto hold = std::make_shared<Hold>();
   hold->cold = out.keep_alive;
-  hold->extra.resize(k * n * nbytes(req.dtype_a));
+  hold->extra = static_cast<std::uint8_t*>(conn_modeling_planner::acquire_scratch(hold->cold, k * n * nbytes(req.dtype_a)));
+  if (hold->extra == nullptr && (k * n * nbytes(req.dtype_a)) > 0) { out.code = ssot::ErrorCode::Internal; return out; }
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Qr;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = req.dtype_out;
-  cold.schedule.decomp.r = hold->extra.data();
+  cold.schedule.decomp.r = hold->extra;
   cold.schedule.decomp.layout_r = cytnx::ssot::contiguous_rank2(k, n);
   cold.schedule.decomp.layout_r.row_major = true;
   out.q.dtype = req.dtype_out;
@@ -54,7 +55,7 @@ QrOwnedResult qr_owned(const ssot::OpRequestSpec& req_in) {
   out.q.buffer = ssot::BufferHandle{cold.lease.id, cold.lease.data, cold.lease.nbytes};
   out.r.dtype = req.dtype_out;
   out.r.layout = cold.schedule.decomp.layout_r;
-  out.r.buffer = ssot::BufferHandle{0, hold->extra.data(), hold->extra.size()};
+  out.r.buffer = ssot::BufferHandle{cold.lease.id, hold->extra, k * n * nbytes(req.dtype_a)};
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);
   return out;
 }

@@ -116,6 +116,14 @@ prg_path = "proto/connectors/conn_presentation_modeling/conn_presentation_modeli
 default_lang = "cpp"
 intent = "1-to-1 protocol mediation from presentation to modeling"
 
+[[cross_plane_connectors]]
+connector_id = "conn_presentation_memory"
+from_plane = "@P_presentation"
+to_plane = "@P_memory_layout"
+prg_path = "proto/connectors/conn_presentation_memory/conn_presentation_memory.prg"
+default_lang = "cpp"
+intent = "presentation ArenaLease allocate and materialize"
+
 [[ssot_bindings]]
 binding_id = "bind_packaging_ssot"
 from_plane = "@P_packaging"
@@ -199,6 +207,12 @@ binding_id = "bind_conn_presentation_modeling_ssot"
 from_plane = "@P_conn_presentation_modeling"
 to_ssot_plane = "@P_ssot"
 intent = "DTO types for presentation-modeling mediation"
+
+[[ssot_bindings]]
+binding_id = "bind_conn_presentation_memory_ssot"
+from_plane = "@P_conn_presentation_memory"
+to_ssot_plane = "@P_ssot"
+intent = "MemoryArenaPlan and ArenaLease for presentation-memory mediation"
 
 [[root_entry_hubs]]
 hub_id = "hub_root_pixi"

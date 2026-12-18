@@ -4,6 +4,7 @@
 #include <cstring>
 #include <limits>
 #include <vector>
+#include "impl/connectors/conn_modeling_planner/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 namespace modeling {
@@ -368,19 +369,21 @@ LanczosGndResult lanczos_gnd_f64(const KrylovHop& hop, const double* tin,
       out.code = ssot::ErrorCode::Internal;
       return out;
     }
-    auto buf = std::make_shared<std::vector<double>>(static_cast<std::size_t>(n), 0.0);
+    ssot::ArenaLease lease{};
+    out.code = conn_modeling_planner::allocate_owned(xbytes, true, &lease, &out.keep_alive);
+    if (out.code != ssot::ErrorCode::Ok) return out;
+    auto* outp = static_cast<double*>(lease.data);
     const int kmax = static_cast<int>(krylov.size()) < m ? static_cast<int>(krylov.size()) : m;
     for (int j = 0; j < kmax; ++j) {
       for (std::uint64_t t = 0; t < n; ++t) {
-        (*buf)[static_cast<std::size_t>(t)] += y[static_cast<std::size_t>(j)] * krylov[static_cast<std::size_t>(j)][static_cast<std::size_t>(t)];
+        outp[static_cast<std::size_t>(t)] += y[static_cast<std::size_t>(j)] * krylov[static_cast<std::size_t>(j)][static_cast<std::size_t>(t)];
       }
     }
-    const double pn = norm_f64(buf->data(), n);
-    if (pn > 0.0) scale_f64(buf->data(), 1.0 / pn, n);
+    const double pn = norm_f64(outp, n);
+    if (pn > 0.0) scale_f64(outp, 1.0 / pn, n);
     out.psi.dtype = ssot::Dtype::Float64;
     out.psi.layout = ssot::contiguous_rank2(n, 1);
-    out.psi.buffer = ssot::BufferHandle{0, buf->data(), xbytes};
-    out.keep_alive = buf;
+    out.psi.buffer = ssot::BufferHandle{lease.id, lease.data, xbytes};
   }
 
   return out;
@@ -504,18 +507,20 @@ KrylovVecResult lanczos_exp_f64(const KrylovHop& hop, const double* tin,
           bmat[static_cast<std::size_t>(a * kcols + b)] * vt_tin[static_cast<std::size_t>(b)];
     }
   }
-  auto buf = std::make_shared<std::vector<double>>(static_cast<std::size_t>(n), 0.0);
+  ssot::ArenaLease lease{};
+  out.code = conn_modeling_planner::allocate_owned(xbytes, true, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  auto* outp = static_cast<double*>(lease.data);
   for (std::uint64_t i = 0; i < n; ++i) {
     for (int a = 0; a < kcols; ++a) {
-      (*buf)[static_cast<std::size_t>(i)] +=
+      outp[static_cast<std::size_t>(i)] +=
           vk[static_cast<std::size_t>(a * n + i)] * bvt[static_cast<std::size_t>(a)];
     }
   }
   out.code = ssot::ErrorCode::Ok;
   out.y.dtype = ssot::Dtype::Float64;
   out.y.layout = ssot::contiguous_rank2(n, 1);
-  out.y.buffer = ssot::BufferHandle{0, buf->data(), xbytes};
-  out.keep_alive = buf;
+  out.y.buffer = ssot::BufferHandle{lease.id, lease.data, xbytes};
   return out;
 }
 

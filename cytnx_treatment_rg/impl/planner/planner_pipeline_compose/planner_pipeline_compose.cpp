@@ -126,4 +126,8 @@ ssot::ErrorCode run_cold(const ssot::OpRequestSpec& req_in,
   }
   return ssot::ErrorCode::Ok;
 }
+
+void* acquire_scratch(const std::shared_ptr<void>& keep_alive, std::uint64_t nbytes) {
+  return conn_planner_memory::acquire_scratch(keep_alive, nbytes);
+}
 }}  // namespace cytnx::planner

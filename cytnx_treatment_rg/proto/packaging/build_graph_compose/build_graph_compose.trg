@@ -5,7 +5,7 @@ rg_ref = "proto/packaging/build_graph_compose/build_graph_compose.rg"
 site_id = "build_graph_compose"
 law_rank = 0
 lang = "cmake"
-source_digest = "sha256:1dff9325bc830701d2e36ccec8b2942c032c0df01423d3d42b1c2b6f8bb7ddf6"
+source_digest = "sha256:33866aae3ddfe83efa306718af9a5732a0d00ba64bee50d8e000fa2378e7c153"
 
 [[edges]]
 edge_id = "e001"

@@ -2,11 +2,25 @@
 #include "impl/modeling/unitensor_identity_state/unitensor_identity_state.hpp"
 #include <cstring>
 #include <vector>
+#include "impl/connectors/conn_modeling_planner/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 namespace modeling {
 namespace unitensor_block_operate {
 namespace {
+
+ssot::ErrorCode own_f64(std::uint64_t nelem, bool zero, const double* src,
+                        ssot::ArenaLease* lease, std::shared_ptr<void>* keep) {
+  const std::uint64_t nbytes = nelem * sizeof(double);
+  const ssot::ErrorCode ec =
+      conn_modeling_planner::allocate_owned(nbytes, zero || src == nullptr, lease, keep);
+  if (ec != ssot::ErrorCode::Ok) return ec;
+  if (src != nullptr && lease->data != nullptr && nbytes > 0) {
+    std::memcpy(lease->data, src, static_cast<std::size_t>(nbytes));
+  }
+  return ssot::ErrorCode::Ok;
+}
+
 
 BlockOwnedResult fail(ssot::ErrorCode code) {
   BlockOwnedResult out{};
@@ -52,13 +66,12 @@ double sector_fill_const(const double* base, std::uint64_t deg) {
 BlockOwnedResult clone_diag_buffer(const BlockOwnedResult& in) {
   const std::uint64_t nelem = total_elems(in.sectors, in.n_sectors);
   if (!in.view.buffer.data || nelem == 0) return fail(ssot::ErrorCode::Invalid);
-  auto buf = std::make_shared<std::vector<double>>(
-      static_cast<const double*>(in.view.buffer.data),
-      static_cast<const double*>(in.view.buffer.data) + nelem);
+  ssot::ArenaLease lease{};
   BlockOwnedResult out = in;
-  out.keep_alive = buf;
-  out.view.buffer = ssot::BufferHandle{
-      0, buf->data(), static_cast<std::uint64_t>(nelem * sizeof(double))};
+  out.code = own_f64(nelem, false, static_cast<const double*>(in.view.buffer.data), &lease,
+                     &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nelem * sizeof(double)};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }
@@ -103,13 +116,13 @@ BlockOwnedResult init_diag_u1_owned(const BlockDiagSector* sectors,
   for (std::uint64_t i = 0; i < n_sectors; ++i) out.sectors[i] = sectors[i];
 
   const std::uint64_t nelem = total_elems(sectors, n_sectors);
-  auto buf = std::make_shared<std::vector<double>>(nelem, 0.0);
-  out.keep_alive = buf;
+  ssot::ArenaLease lease{};
+  out.code = own_f64(nelem, true, nullptr, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout.row_major = true;
   out.view.layout = cytnx::ssot::contiguous_rank2(nelem, 1);
-  out.view.buffer = ssot::BufferHandle{
-      0, buf->data(), static_cast<std::uint64_t>(nelem * sizeof(double))};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nelem * sizeof(double)};
   return out;
 }
 
@@ -124,18 +137,16 @@ BlockOwnedResult put_sector_fill_owned(const BlockOwnedResult& in,
   }
 
   const std::uint64_t nelem = total_elems(in.sectors, in.n_sectors);
-  auto buf = std::make_shared<std::vector<double>>(
-      static_cast<const double*>(in.view.buffer.data),
-      static_cast<const double*>(in.view.buffer.data) + nelem);
+  ssot::ArenaLease lease{};
+  BlockOwnedResult out = in;
+  out.code = own_f64(nelem, false, static_cast<const double*>(in.view.buffer.data), &lease,
+                     &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  auto* dst = static_cast<double*>(lease.data);
   const std::uint64_t off = sector_offset(in, bkidx);
   const std::uint64_t deg = in.sectors[bkidx].deg;
-  for (std::uint64_t j = 0; j < deg; ++j) (*buf)[off + j] = fill;
-
-  BlockOwnedResult out = in;
-  out.keep_alive = buf;
-  out.view.buffer =
-      ssot::BufferHandle{0, buf->data(),
-                         static_cast<std::uint64_t>(nelem * sizeof(double))};
+  for (std::uint64_t j = 0; j < deg; ++j) dst[off + j] = fill;
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nelem * sizeof(double)};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }
@@ -198,9 +209,11 @@ BlockOwnedResult contract_diag_full_owned(const BlockOwnedResult& left,
     off += deg;
   }
 
-  auto buf = std::make_shared<std::vector<double>>(1, sum);
   BlockOwnedResult out{};
-  out.code = ssot::ErrorCode::Ok;
+  ssot::ArenaLease lease{};
+  out.code = own_f64(1, false, nullptr, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  *static_cast<double*>(lease.data) = sum;
   out.meta = {};
   out.meta.dtype = ssot::Dtype::Float64;
   out.meta.n_bonds = 0;
@@ -209,11 +222,11 @@ BlockOwnedResult contract_diag_full_owned(const BlockOwnedResult& left,
   out.meta.is_diag = false;
   out.n_sectors = 0;
   out.sym_kind = left.sym_kind;
-  out.keep_alive = buf;
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout.row_major = true;
   out.view.layout = cytnx::ssot::contiguous_rank2(1, 1);
-  out.view.buffer = ssot::BufferHandle{0, buf->data(), sizeof(double)};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, sizeof(double)};
+  out.code = ssot::ErrorCode::Ok;
   return out;
 }
 
@@ -263,17 +276,17 @@ BlockOwnedResult elemwise_diag(const BlockOwnedResult& left,
   if (!left.view.buffer.data || !right.view.buffer.data || nelem == 0) {
     return fail(ssot::ErrorCode::Invalid);
   }
-  auto buf = std::make_shared<std::vector<double>>(nelem, 0.0);
+  ssot::ArenaLease lease{};
+  BlockOwnedResult out = left;
+  out.code = own_f64(nelem, true, nullptr, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  auto* dst = static_cast<double*>(lease.data);
   const auto* L = static_cast<const double*>(left.view.buffer.data);
   const auto* R = static_cast<const double*>(right.view.buffer.data);
   for (std::uint64_t i = 0; i < nelem; ++i) {
-    (*buf)[static_cast<std::size_t>(i)] =
-        L[i] + sign * R[i];
+    dst[static_cast<std::size_t>(i)] = L[i] + sign * R[i];
   }
-  BlockOwnedResult out = left;
-  out.keep_alive = buf;
-  out.view.buffer = ssot::BufferHandle{
-      0, buf->data(), static_cast<std::uint64_t>(nelem * sizeof(double))};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nelem * sizeof(double)};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }
@@ -330,7 +343,11 @@ BlockOwnedResult group_basis_diag_owned(const BlockOwnedResult& in) {
   }
 
   const std::uint64_t nelem = total_elems(in.sectors, in.n_sectors);
-  auto buf = std::make_shared<std::vector<double>>(nelem, 0.0);
+  ssot::ArenaLease lease{};
+  BlockOwnedResult out = in;
+  out.code = own_f64(nelem, true, nullptr, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  auto* dstp = static_cast<double*>(lease.data);
   const auto* src = static_cast<const double*>(in.view.buffer.data);
   std::uint64_t dst = 0;
   for (std::uint64_t k = 0; k < nq; ++k) {
@@ -338,23 +355,20 @@ BlockOwnedResult group_basis_diag_owned(const BlockOwnedResult& in) {
     for (std::uint64_t i = 0; i < in.n_sectors; ++i) {
       const std::uint64_t deg = in.sectors[i].deg;
       if (in.sectors[i].u1_qnum == qorder[k]) {
-        for (std::uint64_t j = 0; j < deg; ++j) (*buf)[dst++] = src[off + j];
+        for (std::uint64_t j = 0; j < deg; ++j) dstp[dst++] = src[off + j];
       }
       off += deg;
     }
   }
   if (dst != nelem) return fail(ssot::ErrorCode::Internal);
 
-  BlockOwnedResult out = in;
   out.n_sectors = nq;
   for (std::uint64_t k = 0; k < nq; ++k) {
     out.sectors[k].u1_qnum = qorder[k];
     out.sectors[k].deg = qdeg[k];
   }
   for (std::uint64_t k = nq; k < k_block_sector_cap; ++k) out.sectors[k] = {};
-  out.keep_alive = buf;
-  out.view.buffer = ssot::BufferHandle{
-      0, buf->data(), static_cast<std::uint64_t>(nelem * sizeof(double))};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, nelem * sizeof(double)};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }
@@ -378,9 +392,11 @@ BlockOwnedResult trace_diag_owned(const BlockOwnedResult& in) {
   double sum = 0.0;
   for (std::uint64_t i = 0; i < nelem; ++i) sum += src[i];
 
-  auto buf = std::make_shared<std::vector<double>>(1, sum);
   BlockOwnedResult out{};
-  out.code = ssot::ErrorCode::Ok;
+  ssot::ArenaLease lease{};
+  out.code = own_f64(1, false, nullptr, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  *static_cast<double*>(lease.data) = sum;
   out.meta = {};
   out.meta.dtype = ssot::Dtype::Float64;
   out.meta.n_bonds = 0;
@@ -389,11 +405,11 @@ BlockOwnedResult trace_diag_owned(const BlockOwnedResult& in) {
   out.meta.is_diag = false;
   out.n_sectors = 0;
   out.sym_kind = in.sym_kind;
-  out.keep_alive = buf;
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout.row_major = true;
   out.view.layout = cytnx::ssot::contiguous_rank2(1, 1);
-  out.view.buffer = ssot::BufferHandle{0, buf->data(), sizeof(double)};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, sizeof(double)};
+  out.code = ssot::ErrorCode::Ok;
   return out;
 }
 
@@ -437,17 +453,17 @@ BlockOwnedResult truncate_diag_owned(const BlockOwnedResult& in,
   if (consumed != keep_dim || nkeep == 0) return fail(ssot::ErrorCode::Extent);
 
   const auto* src = static_cast<const double*>(in.view.buffer.data);
-  auto buf = std::make_shared<std::vector<double>>(src, src + keep_dim);
+  ssot::ArenaLease lease{};
   BlockOwnedResult out = in;
+  out.code = own_f64(keep_dim, false, src, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
   out.n_sectors = nkeep;
   for (std::uint64_t k = 0; k < nkeep; ++k) out.sectors[k] = kept[k];
   for (std::uint64_t k = nkeep; k < k_block_sector_cap; ++k) out.sectors[k] = {};
   out.meta.bonds[0].dim = keep_dim;
   out.meta.bonds[1].dim = keep_dim;
-  out.keep_alive = buf;
   out.view.layout = cytnx::ssot::contiguous_rank2(keep_dim, 1);
-  out.view.buffer = ssot::BufferHandle{
-      0, buf->data(), static_cast<std::uint64_t>(keep_dim * sizeof(double))};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, keep_dim * sizeof(double)};
   out.code = ssot::ErrorCode::Ok;
   return out;
 }

@@ -1,4 +1,5 @@
 #include "impl/presentation/facade_public_surface/facade_unitensor_layout/facade_unitensor_layout.hpp"
+#include "impl/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward.hpp"
 #include <cstring>
 #include <string>
 #include <vector>
@@ -129,8 +130,9 @@ UniTensor& UniTensor::contiguous_() {
   const ssot::RankNLayout current = layout();
   const std::uint64_t width = ssot::dtype_nbytes(dtype());
   const std::uint64_t nelem = layout_size(current);
-  auto buf = std::make_shared<std::vector<std::uint8_t>>(
-      static_cast<std::size_t>(nelem * width));
+  auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(nelem * width, false);
+  if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+  auto* dst = static_cast<std::uint8_t*>(_arena_alloc.lease.data);
   const auto* src = static_cast<const std::uint8_t*>(storage());
   for (std::uint64_t linear = 0; linear < nelem; ++linear) {
     std::vector<std::uint64_t> locator(current.rank, 0);
@@ -141,12 +143,12 @@ UniTensor& UniTensor::contiguous_() {
       rest /= current.dims[axis];
     }
     const std::uint64_t src_index = storage_index(locator);
-    if (src != nullptr && width > 0) {
-      std::memcpy(buf->data() + linear * width, src + src_index * width,
+    if (src != nullptr && width > 0 && dst != nullptr) {
+      std::memcpy(dst + linear * width, src + src_index * width,
                   static_cast<std::size_t>(width));
     }
   }
-  set_buffer(buf, buf->empty() ? nullptr : buf->data(), nelem * width);
+  set_buffer(_arena_alloc.keep_alive, (nelem * width == 0) ? nullptr : _arena_alloc.lease.data, nelem * width);
   reset_identity(layout_mut());
   return *this;
 }
@@ -259,18 +261,21 @@ UniTensor& UniTensor::to_dense_() {
   if (!is_diag()) return *this;
   const std::uint64_t dim = bonds_view().empty() ? 0 : bonds_view()[0].dim();
   const std::uint64_t width = ssot::dtype_nbytes(dtype());
-  auto buf = std::make_shared<std::vector<std::uint8_t>>(static_cast<std::size_t>(dim * dim * width), 0);
-  if (dtype() == ssot::Dtype::Float64 && storage() != nullptr) {
+  auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(dim * dim * width, true);
+  if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+  auto* raw = static_cast<std::uint8_t*>(_arena_alloc.lease.data);
+  if (dtype() == ssot::Dtype::Float64 && storage() != nullptr && raw != nullptr) {
     const auto* src = static_cast<const double*>(storage());
-    auto* dst = reinterpret_cast<double*>(buf->data());
+    auto* dst = reinterpret_cast<double*>(raw);
     for (std::uint64_t i = 0; i < dim; ++i) dst[i * dim + i] = src[i];
-  } else if (storage() != nullptr) {
+  } else if (storage() != nullptr && raw != nullptr) {
     const auto* src = static_cast<const std::uint8_t*>(storage());
     for (std::uint64_t i = 0; i < dim; ++i) {
-      std::memcpy(buf->data() + (i * dim + i) * width, src + i * width, static_cast<std::size_t>(width));
+      std::memcpy(raw + (i * dim + i) * width, src + i * width, static_cast<std::size_t>(width));
     }
   }
-  set_buffer(buf, buf->empty() ? nullptr : buf->data(), dim * dim * width);
+  set_buffer(_arena_alloc.keep_alive,
+             (dim * dim * width == 0) ? nullptr : _arena_alloc.lease.data, dim * dim * width);
   ssot::RankNLayout next{};
   next.rank = 2;
   next.dims[0] = dim;

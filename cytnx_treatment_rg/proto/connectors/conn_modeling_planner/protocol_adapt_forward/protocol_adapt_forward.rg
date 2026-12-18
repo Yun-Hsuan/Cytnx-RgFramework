@@ -25,6 +25,18 @@ bond_id = "conn_modeling_planner"
 reason = "Mediator reaches @P_planner run_cold inside .cpp only."
 
 [[allowed_imports]]
+target = "<cstdint>"
+source_kind = "EXTERNAL"
+bond_id = "NONE"
+reason = "nbytes for allocate_owned and acquire_scratch."
+
+[[allowed_imports]]
+target = "<cstring>"
+source_kind = "EXTERNAL"
+bond_id = "NONE"
+reason = "zero-fill owned ArenaLease bytes."
+
+[[allowed_imports]]
 target = "impl/ssot/schema_network_define/schema_network_define.hpp"
 source_kind = "SSOT_TYPE_REF"
 bond_id = "bind_conn_modeling_planner_ssot"
@@ -53,6 +65,24 @@ symbol = "conn_modeling_planner::adapt_forward_cold"
 inputs = ["OpRequestSpec", "ColdPlanResult_out", "keep_alive_out"]
 outputs = ["ErrorCode"]
 intent = "Cold adapt to planner; fill POD ColdPlanResult plus opaque keep_alive out-param."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "conn_modeling_planner::acquire_scratch"
+inputs = ["keep_alive", "nbytes"]
+outputs = ["void_ptr"]
+intent = "Scratch bytes from cold keep_alive workspace for owned factor tails."
+requires = []
+ensures = []
+invariant = []
+
+[[interfaces]]
+symbol = "conn_modeling_planner::allocate_owned"
+inputs = ["nbytes", "zero_fill", "ArenaLease_out", "keep_alive_out"]
+outputs = ["ErrorCode"]
+intent = "Allocate owned ArenaLease for modeling DenseBufferView results."
 requires = []
 ensures = []
 invariant = []

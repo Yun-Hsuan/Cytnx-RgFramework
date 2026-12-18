@@ -3,6 +3,7 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include "impl/connectors/conn_presentation_memory/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 
@@ -153,11 +154,13 @@ void UniTensor::group_sectors_by_qnums() {
 void UniTensor::apply_sector_signs() {
   for (UniTensorSector& sector : state_->sectors) {
     if (!sector.signflip) continue;
-    auto buf = std::make_shared<std::vector<double>>(1, 0.0);
-    if (sector.data != nullptr) (*buf)[0] = -static_cast<double*>(sector.data)[0];
-    sector.keep = buf;
-    sector.data = buf->data();
-    sector.value = (*buf)[0];
+    auto _arena_alloc = cytnx::conn_presentation_memory::allocate_bytes(sizeof(double), true);
+    if (_arena_alloc.code != ssot::ErrorCode::Ok) throw error("Arena allocate failed.");
+    auto* dptr = static_cast<double*>(_arena_alloc.lease.data);
+    if (sector.data != nullptr) dptr[0] = -static_cast<double*>(sector.data)[0];
+    sector.keep = _arena_alloc.keep_alive;
+    sector.data = dptr;
+    sector.value = dptr[0];
     sector.signflip = false;
   }
   for (UniTensorSector& sector : state_->sectors) sector.signflip = false;

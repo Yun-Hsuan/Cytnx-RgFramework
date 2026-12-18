@@ -2,6 +2,7 @@
 #include "impl/modeling/unitensor_identity_state/unitensor_identity_state.hpp"
 #include <cstring>
 #include <vector>
+#include "impl/connectors/conn_modeling_planner/protocol_adapt_forward/protocol_adapt_forward.hpp"
 
 namespace cytnx {
 namespace modeling {
@@ -160,9 +161,11 @@ FermionOwnedResult contract_vector_f1_owned(const FermionOwnedResult& left,
     sum += static_cast<double>(k_f1_signs[t]) * v * vr;
   }
 
-  auto buf = std::make_shared<std::vector<double>>(1, sum);
   FermionOwnedResult out{};
-  out.code = ssot::ErrorCode::Ok;
+  ssot::ArenaLease lease{};
+  out.code = conn_modeling_planner::allocate_owned(sizeof(double), false, &lease, &out.keep_alive);
+  if (out.code != ssot::ErrorCode::Ok) return out;
+  *static_cast<double*>(lease.data) = sum;
   out.meta = {};
   out.meta.dtype = ssot::Dtype::Float64;
   out.meta.n_bonds = 0;
@@ -173,11 +176,11 @@ FermionOwnedResult contract_vector_f1_owned(const FermionOwnedResult& left,
   out.signflip = false;
   out.n_nnz = 0;
   out.n_blocks = 0;
-  out.keep_alive = buf;
   out.view.dtype = ssot::Dtype::Float64;
   out.view.layout.row_major = true;
   out.view.layout = cytnx::ssot::contiguous_rank2(1, 1);
-  out.view.buffer = ssot::BufferHandle{0, buf->data(), sizeof(double)};
+  out.view.buffer = ssot::BufferHandle{lease.id, lease.data, sizeof(double)};
+  out.code = ssot::ErrorCode::Ok;
   return out;
 }
 

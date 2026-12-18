@@ -7,7 +7,7 @@ namespace {
 struct Hold {
   std::shared_ptr<void> cold;
   std::vector<std::uint8_t> a_c;
-  std::vector<std::uint8_t> buf;
+  std::uint8_t* buf = nullptr;
 };
 }  // namespace
 EigOwnedResult eig_owned(const ssot::OpRequestSpec& req_in, bool compute_v) {
@@ -49,19 +49,20 @@ EigOwnedResult eig_owned(const ssot::OpRequestSpec& req_in, bool compute_v) {
   if (out.code != ssot::ErrorCode::Ok) return out;
   hold->cold = cold_keep;
   const std::size_t ec = (exec == ssot::Dtype::Complex64) ? 8 : 16;
-  hold->buf.resize(n * ec + (compute_v ? n * n * ec : 0));
+  hold->buf = static_cast<std::uint8_t*>(conn_modeling_planner::acquire_scratch(hold->cold, n * ec + (compute_v ? n * n * ec : 0)));
+  if (hold->buf == nullptr && (n * ec + (compute_v ? n * n * ec : 0)) > 0) { out.code = ssot::ErrorCode::Internal; return out; }
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Eig;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = exec;
   cold.schedule.compute_uv = compute_v;
-  cold.schedule.decomp.w = hold->buf.data();
-  cold.schedule.decomp.u = compute_v ? hold->buf.data() + n * ec : nullptr;
+  cold.schedule.decomp.w = hold->buf;
+  cold.schedule.decomp.u = compute_v ? hold->buf + n * ec : nullptr;
   out.w = ssot::DenseBufferView{exec, ssot::contiguous_rank2(1, n),
-    ssot::BufferHandle{0, cold.schedule.decomp.w, n * ec}};
+    ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.w, n * ec}};
   if (compute_v) {
     out.v = ssot::DenseBufferView{exec, ssot::contiguous_rank2(n, n),
-      ssot::BufferHandle{0, cold.schedule.decomp.u, n * n * ec}};
+      ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.u, n * n * ec}};
   }
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);
   return out;

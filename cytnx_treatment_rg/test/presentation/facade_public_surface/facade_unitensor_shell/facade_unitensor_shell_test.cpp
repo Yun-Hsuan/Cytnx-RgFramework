@@ -75,3 +75,19 @@ TEST(FacadeUniTensorShell, FromStorageIsRankOne) {
   EXPECT_EQ(t.size(), 3u);
   EXPECT_EQ(t.storage(), bytes.data());
 }
+
+TEST(FacadeUniTensorShell, ArenaOwnedCloneDoesNotShareWritableBuffer) {
+  UniTensor a;
+  a.init({2, 2}, Dtype::Float64, cytnx::k_device_cpu, true);
+  auto* pa = static_cast<double*>(a.storage());
+  ASSERT_NE(pa, nullptr);
+  pa[0] = 1.0;
+  pa[1] = 2.0;
+  UniTensor b = a.clone();
+  EXPECT_FALSE(a.same_data(b));
+  auto* pb = static_cast<double*>(b.storage());
+  ASSERT_NE(pb, nullptr);
+  pb[0] = 9.0;
+  EXPECT_DOUBLE_EQ(pa[0], 1.0);
+  EXPECT_DOUBLE_EQ(pb[0], 9.0);
+}

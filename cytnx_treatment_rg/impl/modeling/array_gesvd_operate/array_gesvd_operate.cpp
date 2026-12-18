@@ -8,7 +8,7 @@ namespace cytnx { namespace modeling {
 namespace {
 struct Hold {
   std::shared_ptr<void> cold;
-  std::vector<std::uint8_t> buf;
+  std::uint8_t* buf = nullptr;
 };
 std::size_t esize(ssot::Dtype dt) { return ssot::dtype_nbytes(dt); }
 std::size_t ssize(ssot::Dtype dt) {
@@ -52,28 +52,29 @@ GesvdOwnedResult gesvd_owned(const ssot::OpRequestSpec& req_in, bool economy) {
   const std::size_t off_u = 0;
   const std::size_t off_s = off_u + m * ucols * eu;
   const std::size_t off_vt = off_s + k * es;
-  hold->buf.resize(off_vt + vrows * n * eu);
+  hold->buf = static_cast<std::uint8_t*>(conn_modeling_planner::acquire_scratch(hold->cold, off_vt + vrows * n * eu));
+  if (hold->buf == nullptr && (off_vt + vrows * n * eu) > 0) { out.code = ssot::ErrorCode::Internal; return out; }
   out.keep_alive = hold;
   cold.schedule.op_kind = ssot::OpKind::Gesvd;
   cold.schedule.use_blas = true;
   cold.schedule.exec_dtype = req.dtype_a;
   cold.schedule.economy = economy;
   cold.schedule.compute_uv = true;
-  cold.schedule.decomp.u = hold->buf.data() + off_u;
-  cold.schedule.decomp.s = hold->buf.data() + off_s;
-  cold.schedule.decomp.vt = hold->buf.data() + off_vt;
+  cold.schedule.decomp.u = hold->buf + off_u;
+  cold.schedule.decomp.s = hold->buf + off_s;
+  cold.schedule.decomp.vt = hold->buf + off_vt;
   cold.schedule.decomp.layout_u = ssot::contiguous_rank2(m, ucols);
   cold.schedule.decomp.layout_s = ssot::contiguous_rank2(1, k);
   cold.schedule.decomp.layout_vt = ssot::contiguous_rank2(vrows, n);
   out.u = ssot::DenseBufferView{req.dtype_a, cold.schedule.decomp.layout_u,
-    ssot::BufferHandle{0, cold.schedule.decomp.u, m * ucols * eu}};
+    ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.u, m * ucols * eu}};
   out.s = ssot::DenseBufferView{
     (req.dtype_a == ssot::Dtype::Float32 || req.dtype_a == ssot::Dtype::Complex64)
       ? ssot::Dtype::Float32 : ssot::Dtype::Float64,
     cold.schedule.decomp.layout_s,
-    ssot::BufferHandle{0, cold.schedule.decomp.s, k * es}};
+    ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.s, k * es}};
   out.vt = ssot::DenseBufferView{req.dtype_a, cold.schedule.decomp.layout_vt,
-    ssot::BufferHandle{0, cold.schedule.decomp.vt, vrows * n * eu}};
+    ssot::BufferHandle{cold.lease.id, cold.schedule.decomp.vt, vrows * n * eu}};
   out.code = conn_modeling_backend::adapt_forward_hot(cold.req, cold.lease, cold.schedule);
   return out;
 }

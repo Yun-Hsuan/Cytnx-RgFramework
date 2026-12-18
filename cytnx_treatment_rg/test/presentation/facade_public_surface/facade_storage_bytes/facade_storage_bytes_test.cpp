@@ -147,3 +147,20 @@ TEST(facade_storage_bytes, NewDtypesRoundTripAndSharedView) {
   EXPECT_THROW(Storage::load("x"), error);
   EXPECT_THROW(Storage::from_file("x", Dtype::Float64), error);
 }
+
+TEST(facade_storage_bytes, StandaloneArenaAllocateAndHeldViewIdentity) {
+  Storage owned(4, Dtype::Float64, cytnx::k_device_cpu, true);
+  owned.at<double>(0) = 1.25;
+  Storage cloned = owned.clone();
+  EXPECT_NE(cloned.data(), owned.data());
+  cloned.at<double>(0) = 9.0;
+  EXPECT_DOUBLE_EQ(owned.at<double>(0), 1.25);
+
+  UniTensor tensor;
+  tensor.init({2, 2}, Dtype::Float64);
+  static_cast<double*>(tensor.storage())[1] = 4.5;
+  Storage held = share_unitensor_bytes(tensor);
+  EXPECT_EQ(held.data(), tensor.storage());
+  held.at<double>(1) = 8.5;
+  EXPECT_DOUBLE_EQ(static_cast<double*>(tensor.storage())[1], 8.5);
+}
