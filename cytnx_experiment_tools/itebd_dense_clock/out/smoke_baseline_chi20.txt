@@ -1,0 +1,1 @@
+subject=baseline chi=20 seconds=8.029416 energy=-2.07854515 iter=172 vmrss_before_kib=7916 vmhwm_after_kib=16452 oracle=pass

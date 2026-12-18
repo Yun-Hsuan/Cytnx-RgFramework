@@ -1,0 +1,10 @@
+subject=treatment
+chi=360
+utc=2026-12-18T02:19:13Z
+load1_before=0.32
+load1_after=0.25
+waited_s=0
+settle_sleep_s=15
+load_limit=0.50
+mem_available_kib=14732708
+calibration_ok=yes

@@ -1,0 +1,1 @@
+subject=treatment chi=20 seconds=1.452302 energy=-2.07854514 iter=79 vmrss_before_kib=7640 vmhwm_after_kib=14324 oracle=pass

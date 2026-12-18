@@ -1,0 +1,9 @@
+# Copied from cytnx_treatment_rg/build/openblas-cpu/build.ninja
+# build impl/packaging/build_graph_compose/itebd_dense_tfim_test
+# lines 5088-5090. gtest is listed because that target is a gtest.
+# The clock does not link libgtest or libgtest_main.
+
+FLAGS = -fvisibility-inlines-hidden -fmessage-length=0 -march=nocona -mtune=haswell -ftree-vectorize -fPIC -fstack-protector-strong -fno-plt -O2 -ffunction-sections -pipe -isystem /home/cloud/workspace/Cytnx-RgFramework/cytnx_treatment_rg/impl/packaging/env_recipe_define/.pixi/envs/default/include -O3 -DNDEBUG -std=gnu++20 -pthread
+INCLUDES = -I/home/cloud/workspace/Cytnx-RgFramework/cytnx_treatment_rg
+LINK_FLAGS = -Wl,-O2 -Wl,--sort-common -Wl,--as-needed -Wl,-z,relro -Wl,-z,now -Wl,--disable-new-dtags -Wl,--gc-sections -Wl,--allow-shlib-undefined -Wl,-rpath,/home/cloud/workspace/Cytnx-RgFramework/cytnx_treatment_rg/impl/packaging/env_recipe_define/.pixi/envs/default/lib -Wl,-rpath-link,/home/cloud/workspace/Cytnx-RgFramework/cytnx_treatment_rg/impl/packaging/env_recipe_define/.pixi/envs/default/lib -L/home/cloud/workspace/Cytnx-RgFramework/cytnx_treatment_rg/impl/packaging/env_recipe_define/.pixi/envs/default/lib
+LINK_LIBRARIES = impl/packaging/build_graph_compose/libcytnx_presentation.a libcytnx_conn_presentation_modeling.a libcytnx_modeling.a libcytnx_conn_modeling_planner.a libcytnx_planner.a libcytnx_conn_planner_memory.a libcytnx_conn_modeling_backend.a libcytnx_kernel_backend.a -lopenblas liblapacke.so libcytnx_conn_presentation_memory.a libcytnx_memory_layout.a -pthread

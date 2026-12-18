@@ -1,0 +1,10 @@
+subject=baseline
+chi=120
+utc=2026-12-18T02:03:05Z
+load1_before=2.11
+load1_after=0.36
+waited_s=90
+settle_sleep_s=15
+load_limit=0.50
+mem_available_kib=14824416
+calibration_ok=yes

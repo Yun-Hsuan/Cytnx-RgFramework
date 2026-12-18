@@ -1,0 +1,6 @@
+utc=2026-12-18T01:55:44Z
+uname=Linux 6.18.33.2-microsoft-standard-WSL2 x86_64
+cpu_model=Intel(R) Core(TM) Ultra 7 155H
+logical_cpus=22
+mem_total_kib=16117904
+omp_num_threads=22
